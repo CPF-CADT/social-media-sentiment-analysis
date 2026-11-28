@@ -2,7 +2,7 @@ from datasets import load_dataset
 import pandas as pd
 
 # Download dataset
-dataset = load_dataset("Arshia82sbn/youtube-sentiment-dataset")
+dataset = load_dataset("AnandforU/youtube-comment-insights-clean")
 
 # Convert training split to Pandas
 df = dataset["train"].to_pandas()

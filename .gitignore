@@ -15,12 +15,19 @@ env/
 !.env.example
 keys.txt
 
-# Large datasets and collected data
-data/*.csv
-data/*.txt
+# Local data and labeling artifacts
+/data/*
+!/data/download_data_set.py
+!/data/video_links.csv
+!/data/commmnet_24k.csv
+!/data/commmnet_24k_split.csv
 
-# Research papers
-paper/*.pdf
+# Local research references and experiments
+/paper/
+/NLP_Sentiment_Analysis_English.ipynb
+
+# Local editor settings
+/.vscode/
 
 # Jupyter Notebook
 .ipynb_checkpoints/
