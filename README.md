@@ -60,8 +60,10 @@ Social media engagement metrics do not always reflect audience opinions. Manuall
 
 - **Sources:** Facebook, TikTok, Instagram, and YouTube
 - **Data:** Comments collected through permitted APIs or other authorized methods
-- **Target:** number of comments (to be decuss)
+- **Target:** comment sentiment
 - **Labels:** Positive, Negative, Neutral
+- **Current training CSV:** 28,698 rows: the original 24,000 comments plus 4,698 English negative comments sampled from the AmaanP314 YouTube sentiment dataset. Added rows are assigned to training only; the saved validation and test assignments remain unchanged.
+- **External data attribution and license:** see [`data/external/AmaanP314-youtube-comment-sentiment/README.md`](data/external/AmaanP314-youtube-comment-sentiment/README.md). The source dataset is marked CC BY-SA 4.0.
 
 ## 3. Machine Learning Approach
 
