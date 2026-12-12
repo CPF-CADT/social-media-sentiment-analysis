@@ -62,15 +62,14 @@ Social media engagement metrics do not always reflect audience opinions. Manuall
 - **Data:** Comments collected through permitted APIs or other authorized methods
 - **Target:** comment sentiment
 - **Labels:** Positive, Negative, Neutral
-- **Current training CSV:** 28,698 rows: the original 24,000 comments plus 4,698 English negative comments sampled from the AmaanP314 YouTube sentiment dataset. Added rows are assigned to training only; the saved validation and test assignments remain unchanged.
+- **YouTube notebook data:** `data/commmnet_24k.csv` currently has 27,799 rows. Run the EDA notebook to create `data/comment_24k_clean.csv`, which contains model-specific text columns and the sentiment label. The training notebook then creates its own stratified random split.
 - **External data attribution and license:** see [`data/external/AmaanP314-youtube-comment-sentiment/README.md`](data/external/AmaanP314-youtube-comment-sentiment/README.md). The source dataset is marked CC BY-SA 4.0.
+
+Notebook workflow and run order: see [`notebooks/README.md`](notebooks/README.md).
 
 ## 3. Machine Learning Approach
 
-- **Task:** Supervised multiclass classification (3 classes)
-- **Text representation:** TF-IDF or text embeddings
-- **Algorithms:** To be determined
-- **Evaluation:** Precision, Recall, F1-score
+The YouTube notebook workflow performs supervised three-class English sentiment classification. It compares word/character TF-IDF with a frozen BGE-base encoder, using a `LinearSVC` classifier and training-only cross-validation for separate `C` selection. Both models are evaluated on validation data. See [`notebooks/README.md`](notebooks/README.md) for the run order and full settings.
 
 ## 4. Expected Outcome
 

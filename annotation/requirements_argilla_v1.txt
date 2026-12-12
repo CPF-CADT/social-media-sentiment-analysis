@@ -1,0 +1,2 @@
+argilla[server]==1.1.0
+numpy<2

@@ -31,9 +31,9 @@ def _encode_documents(documents, model_name, revision, device, max_length,
 
 
 class FrozenBGEVectorizer(TransformerMixin, BaseEstimator):
-    """Encode text with pretrained BGE; fit() never updates encoder weights.
+    """Encode text with frozen pretrained BGE; fit() never updates encoder weights.
 
-    Cached embeddings depend on exact text and encoder settings, not on labels.
+    Embedding width comes from the selected encoder. Cached embeddings depend on exact text and encoder settings, not labels.
     Cache sharing across splits is safe here because the encoder remains frozen.
     """
 
@@ -61,8 +61,8 @@ class FrozenBGEVectorizer(TransformerMixin, BaseEstimator):
 
     def fit(self, X, y=None):
         self.n_features_out_ = int(self._encoder().get_sentence_embedding_dimension())
-        if self.n_features_out_ != 384:
-            raise ValueError('bge-small-en-v1.5 should produce 384-dimensional embeddings.')
+        if self.n_features_out_ <= 0:
+            raise ValueError('Encoder returned an invalid embedding dimension.')
         return self
 
     def transform(self, X):
