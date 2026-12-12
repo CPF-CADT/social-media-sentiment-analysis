@@ -1,0 +1,1 @@
+Step 6 finished: all 229 chunks validated (22,733 comments); merged labels/confidences, 4,255 blank human-review rows and 604 codex_high_conf training changes prepared. Human review pending. Do not resume labeling or run compare_label_versions.py. See progress_log.md final handoff.

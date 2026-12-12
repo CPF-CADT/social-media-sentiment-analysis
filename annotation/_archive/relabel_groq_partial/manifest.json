@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "batch_size": 40,
+  "guidelines_sha256": "8e2ef19aa967d3607e346a1c1474fad1f7a297e324588f1d00a0116273906ded",
+  "comments_sha256": "3d8e91e66a11d9acddc8cb5e8f524782cdb9c952481bff754895cfaec6cd7926",
+  "protocol_sha256": "d28ec638f8b01151c5455b3abbfa16ef1099b09e5b241ae660ef63355c0b1c06"
+}
