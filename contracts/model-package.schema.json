@@ -1,0 +1,177 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "architecture": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+      "title": "Architecture",
+      "type": "string"
+    },
+    "artifact_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Artifact Sha256",
+      "type": "string"
+    },
+    "dataset_provenance": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Dataset Provenance",
+      "type": "string"
+    },
+    "files": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Files",
+      "type": "object"
+    },
+    "git_commit": {
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Git Commit",
+      "type": "string"
+    },
+    "label_order": {
+      "items": {
+        "enum": [
+          "negative",
+          "neutral",
+          "positive"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "title": "Label Order",
+      "type": "array"
+    },
+    "languages": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Languages",
+      "type": "array"
+    },
+    "library_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Library Versions",
+      "type": "object"
+    },
+    "max_batch": {
+      "const": 256,
+      "title": "Max Batch",
+      "type": "integer"
+    },
+    "max_text_chars": {
+      "const": 5000,
+      "title": "Max Text Chars",
+      "type": "integer"
+    },
+    "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "output_schema": {
+      "const": "creator.sentiment.v1",
+      "title": "Output Schema",
+      "type": "string"
+    },
+    "preprocessing_version": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+      "title": "Preprocessing Version",
+      "type": "string"
+    },
+    "pretrained": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{40}$",
+        "type": "string"
+      },
+      "title": "Pretrained",
+      "type": "object"
+    },
+    "reported_accuracy": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reported Accuracy"
+    },
+    "research_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Research Sha256",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "snapshot_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Snapshot Sha256",
+      "type": "object"
+    },
+    "tokenizer_revisions": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{40}$",
+        "type": "string"
+      },
+      "title": "Tokenizer Revisions",
+      "type": "object"
+    },
+    "training_dataset_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Training Dataset Sha256",
+      "type": "string"
+    },
+    "training_date": {
+      "format": "date-time",
+      "title": "Training Date",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "version",
+    "architecture",
+    "preprocessing_version",
+    "label_order",
+    "languages",
+    "max_text_chars",
+    "max_batch",
+    "output_schema",
+    "git_commit",
+    "training_date",
+    "training_dataset_sha256",
+    "dataset_provenance",
+    "reported_accuracy",
+    "library_versions",
+    "pretrained",
+    "tokenizer_revisions",
+    "snapshot_sha256",
+    "research_sha256",
+    "artifact_sha256",
+    "files"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

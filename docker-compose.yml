@@ -1,0 +1,151 @@
+x-app: &app
+  build:
+    context: .
+    target: api
+  user: root
+  entrypoint: ["python","/srv/start.py","app"]
+  volumes: ["credentials:/run/creator:ro"]
+  env_file:
+    - path: .env
+      required: false
+  environment: &app_env
+    APP_ENV: ${APP_ENV:-development}
+    ORIGIN: ${ORIGIN:-http://localhost:8080}
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+  stop_grace_period: 150s
+x-worker: &worker
+  <<: *app
+  stop_grace_period: 310s
+  healthcheck:
+    test: ["CMD", "python", "-m", "backend.runtime"]
+    interval: 30s
+    timeout: 10s
+services:
+  initialize:
+    build:
+      context: .
+      target: api
+    user: root
+    command: python /srv/start.py initialize
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-}
+      REPORT_SECRET: ${REPORT_SECRET:-}
+    volumes: ["credentials:/run/creator","pg_secret:/run/pg-secret","ml_secret:/run/ml-secret"]
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+  proxy:
+    image: nginx:1.28-alpine
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      api: { condition: service_healthy }
+      frontend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1/api/v1/health/live"]
+    restart: unless-stopped
+  postgres:
+    restart: unless-stopped
+    image: postgres:16
+    depends_on:
+      initialize: { condition: service_completed_successfully }
+    environment:
+      POSTGRES_USER: creator
+      POSTGRES_PASSWORD_FILE: /run/pg-secret/POSTGRES_PASSWORD
+      POSTGRES_DB: creator
+    volumes: ["db:/var/lib/postgresql/data","pg_secret:/run/pg-secret:ro"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "creator"]
+      interval: 5s
+      retries: 15
+  redis:
+    restart: unless-stopped
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: ["cache:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+  migrate:
+    <<: *app
+    restart: "no"
+    command: alembic upgrade head
+    depends_on:
+      postgres: { condition: service_healthy }
+  inference:
+    user: root
+    entrypoint: ["python","/srv/start.py","inference"]
+    command: uvicorn inference_service.main:app --port 8001 --host 0.0.0.0 --no-access-log
+    depends_on:
+      initialize: { condition: service_completed_successfully }
+    build:
+      context: .
+      target: inference
+    environment:
+      MODEL_VERSION: ${MODEL_VERSION:-}
+      TRUSTED_MANIFEST_SHA256: ${TRUSTED_MANIFEST_SHA256:-}
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_CACHE: /registry/hub
+    volumes: ["./models/registry:/registry:ro","ml_secret:/run/creator:ro"]
+    networks: [private]
+    stop_grace_period: 150s
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://localhost:8001/health/ready', headers={'X-Internal-Token':open('/run/creator/INTERNAL_TOKEN').read().strip()}))"]
+      start_period: 5m
+      interval: 30s
+  api:
+    <<: *app
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --no-access-log --no-proxy-headers
+    networks: [default, private]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health/live')"]
+      interval: 15s
+  worker-collect:
+    <<: *worker
+    environment:
+      <<: *app_env
+      WORKER_QUEUE: collect
+    command: rq worker --url redis://redis:6379/0 collect
+  worker-score:
+    <<: *worker
+    environment:
+      <<: *app_env
+      WORKER_QUEUE: score
+    networks: [default, private]
+    command: rq worker --url redis://redis:6379/0 score
+  worker-reports:
+    <<: *worker
+    environment:
+      <<: *app_env
+      WORKER_QUEUE: reports
+    command: rq worker --url redis://redis:6379/0 reports
+  worker-topics:
+    <<: *worker
+    environment:
+      <<: *app_env
+      WORKER_QUEUE: topics
+    networks: [default, private]
+    command: rq worker --url redis://redis:6379/0 topics
+  reconciler:
+    <<: *app
+    command: python -m backend.worker
+    healthcheck:
+      test: ["CMD","python","-c","import os,time; assert time.time()-os.stat('/tmp/reconciled').st_mtime<60"]
+      interval: 20s
+volumes:
+  credentials:
+  pg_secret:
+  ml_secret:
+  db:
+  cache:
+networks:
+  private:
+    internal: true

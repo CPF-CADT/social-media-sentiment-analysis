@@ -1,5 +1,28 @@
 # Social Media Sentiment Analysis
 
+## Creator Insights
+
+> Release status — Local integration only. See [release readiness](docs/RELEASE_READINESS.md), [model verification](docs/MODEL_VERIFICATION_REPORT.md) and [operator guide](docs/DEPLOYMENT_GUIDE.md) before enabling any external access.
+
+Run the React application, same-origin gateway, FastAPI, PostgreSQL 16, Redis, RQ workers and private inference service with Docker Compose v2.24 or newer.
+
+```sh
+docker compose up --build
+```
+
+Open [Creator Insights](http://localhost:8080/) and register. Local database and service credentials are generated in a private volume on first start. Live YouTube collection is disabled. Without an independently trusted model the API reports degraded health and scoring is unavailable. The 85% target remains unverified.
+
+For a standalone demo, run `bun install --frozen-lockfile` and `bun run dev:demo` in frontend/ with Bun 1.4.5 and Node 22.22. Select Demo User or Demo Administrator. Demo results are illustrative.
+
+- [Deployment guide](docs/DEPLOYMENT_GUIDE.md) and [backend operations](docs/BACKEND_HANDOFF.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md) and [acceptance matrix](docs/ACCEPTANCE_MATRIX.md)
+- [Integration report](docs/API_INTEGRATION_REPORT.md), [endpoint inventory](contracts/ENDPOINTS.md) and [local OpenAPI UI](http://localhost:8000/docs)
+- [Full-stack audit](docs/FULLSTACK_AUDIT.md), [test report](docs/TEST_REPORT.md), [decisions](docs/DECISIONS.md) and [compliance](docs/compliance.md)
+
+## Historical research notes
+
+The material below describes earlier workflows. Keep research dependencies separate. The legacy root app.py serves mock data and must stay outside the API deployment.
+
 A consent-based machine learning system that analyzes comments from authorized platform exports or APIs, classifying them as **positive, negative, or neutral** to help local businesses understand their audience.
 
 ## MVP

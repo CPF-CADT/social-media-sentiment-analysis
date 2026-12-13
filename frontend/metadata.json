@@ -1,0 +1,8 @@
+{
+  "name": "Remix Creator Insights",
+  "description": "YouTube audience sentiment analytics dashboard showing Positive, Neutral, and Negative comment insights across your videos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

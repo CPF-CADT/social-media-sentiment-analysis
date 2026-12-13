@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-canvas: #fbfcfb;
+  --color-sidebar: #f4f8f5;
+  --color-ink: #15211d;
+  --color-muted: #53645e;
+  --color-line: #e8eeeb;
+  --color-primary: #1f9d74;
+  --color-primary-hover: #198562;
+
+  --color-positive: #3dbb87;
+  --color-neutral: #9aa8a2;
+  --color-negative: #e8893a;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4, .font-display, .font-num {
+    font-family: var(--font-display);
+  }
+
+  .font-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1f9d74;
+    outline-offset: 2px;
+  }
+}
+
+/* Soft editorial elevation for 16px cards */
+/* Preserve chart colors while improving small-text contrast on light surfaces. */
+.text-\[\#71817b\] { color: #53645e; }
+.text-\[\#1f9d74\] { color: #126844; }
+.bg-\[\#1f9d74\].text-white { background-color: #147150; }
+
+.ci-card {
+  background-color: #ffffff;
+  border: 1px solid #e8eeeb;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(21, 33, 29, 0.03), 0 6px 20px rgba(21, 33, 29, 0.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

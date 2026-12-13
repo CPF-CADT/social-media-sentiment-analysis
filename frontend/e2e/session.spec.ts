@@ -1,0 +1,37 @@
+import {test, expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('API registration, session restoration, permissions, unavailable inference and logout', async ({page}) => {
+  const exceptions: string[] = [];
+  page.on('pageerror', e => exceptions.push(e.message));
+  await page.goto('/#/register');
+  await page.locator('#reg-name').fill('Test Creator');
+  await page.locator('#reg-email').fill('browser-' + Date.now() + '@example.org');
+  await page.locator('#reg-password').fill('browser-test-only-2026');
+  await page.getByRole('button', {name: 'Create account'}).click();
+  await page.getByRole('button', {name: /skip/i}).first().click();
+  await expect(page.getByRole('heading', {name:'Overview', exact:true})).toBeVisible();
+  const refresh = page.waitForResponse(r => r.url().endsWith('/auth/refresh'));
+  await page.reload();
+  expect((await refresh).status()).toBe(200);
+  await expect(page.getByRole('heading', {name:'Overview', exact:true})).toBeVisible();
+  await expect(page.getByText(/Demo data/)).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Admin'})).toHaveCount(0);
+  await page.goto('/#/try');
+  await page.locator('textarea:visible').first().fill('Test the service boundary');
+  const predict = page.waitForResponse(r => r.url().endsWith('/predict'));
+  await page.getByRole('button',{name:'Analyze',exact:true}).click();
+  expect((await predict).status()).toBe(503);
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.setViewportSize({width:1280,height:900});
+  const logout = page.waitForResponse(r => r.url().endsWith('/auth/logout'));
+  await page.getByRole('button',{name:'Sign out'}).first().click();
+  expect((await logout).status()).toBe(204);
+  await expect(page.locator('#login-email')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#login-email')).toBeVisible();
+  expect(exceptions).toEqual([]);
+  const audit = await new AxeBuilder({page}).analyze();
+  expect(audit.violations.filter(v=>['critical','serious'].includes(v.impact || '')).map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+});

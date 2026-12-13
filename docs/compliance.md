@@ -1,0 +1,9 @@
+# Compliance checkpoint
+
+No approval is recorded for live collection. This repository makes no legal determination. Keep the feature off in all environments until reviewed. No scraping or arbitrary URL fetching.
+
+Before any authorization, document the permitted API project and audit decision, intended client, creator authentication and verified channel ownership, allowed source IDs, purpose, derived sentiment metrics, cross-video comparison, topic evidence, exports and feedback visibility. Decide OAuth scopes, revocation flow, cache and backup retention, correction requests and obligations for deleted upstream material. A static operator grant is a technical allowlist and does not prove ownership. The service lacks an OAuth ownership verifier.
+
+Record a policy owner, expiry and response deadline. Document YouTube API Services use and link to Google's privacy policy in approved privacy materials. Do not store author names. Uploaded raw CSV may contain extra columns until commit or expiry. Require authority to supply the data and minimize it before upload. Before any commercial release review external negatives, CC BY-SA, attribution, model weight terms, collection provenance and annotation permissions.
+
+The reconciler removes YouTube resources at configured expiry. Failed or capped collection cannot establish upstream absence. After a complete uncapped traversal, missing IDs invalidate affected snapshots and reports. First-observed comments do not automatically follow edits. For a verified edit, deletion, revocation, private video or channel withdrawal, suspend the grant and use the operator erasure commands in BACKEND_HANDOFF.md. Verify backups and queued work too. Automated continuous upstream monitoring and a public deletion-request portal remain open. No live collection, cloud deployment or compliance audit was performed.

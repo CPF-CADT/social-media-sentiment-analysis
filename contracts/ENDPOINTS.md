@@ -1,0 +1,60 @@
+# Generated operation inventory
+
+- `GET /api/v1/admin/feedback` (status, limit, cursor, include_total) `void` → 200 `Page_ReviewItem_`
+- `PATCH /api/v1/admin/feedback/{id}` (id) `Review` → 200 `ReviewItem`
+- `GET /api/v1/admin/models` (limit, cursor, include_total) `void` → 200 `Page_Registered_`
+- `POST /api/v1/admin/models/{id}/activate` (id) `Activate` → 200 `Activation`
+- `GET /api/v1/admin/overview` () `void` → 200 `Overview`
+- `GET /api/v1/admin/runs` (status, video_id, kind, from, to, user_id, limit, cursor, include_total) `void` → 200 `Page_AdminRun_`
+- `POST /api/v1/admin/runs/{id}/requeue` (id) `void` → 202 `RunBrief`
+- `GET /api/v1/admin/users` (q, limit, cursor, include_total) `void` → 200 `Page_User_`
+- `PATCH /api/v1/admin/users/{id}` (id) `Manage` → 200 `User`
+- `GET /api/v1/analytics/trend` (granularity, video_ids, from, to) `void` → 200 `Analytics`
+- `POST /api/v1/auth/login` () `Login` → 200 `Session`
+- `POST /api/v1/auth/logout` (Origin, X-CSRF, refresh) `void` → 204 `void`
+- `POST /api/v1/auth/refresh` (Origin, X-CSRF, refresh) `void` → 200 `Session`
+- `POST /api/v1/auth/register` () `Register` → 200 `Session`
+- `GET /api/v1/compare` (run_ids) `void` → 200 `Comparison`
+- `GET /api/v1/dashboard` (range) `void` → 200 `Dashboard`
+- `GET /api/v1/health` () `void` → 200 `Health`
+- `GET /api/v1/health/live` () `void` → 200 `Record<string, boolean>`
+- `GET /api/v1/health/ready` () `void` → 200 `Readiness`
+- `POST /api/v1/imports` () `{ "file": Blob; "title"?: string; "video_id"?: string; }` → 201 `Preview`
+- `POST /api/v1/imports/{id}/commit` (id, Idempotency-Key) `void` → 202 `RunBrief`
+- `PATCH /api/v1/imports/{id}/mapping` (id) `Mapping` → 200 `ValidationCounts`
+- `DELETE /api/v1/me` () `Confirm` → 204 `void`
+- `GET /api/v1/me` () `void` → 200 `AuthUser`
+- `PATCH /api/v1/me` () `Profile` → 200 `AuthUser`
+- `GET /api/v1/me/settings` () `void` → 200 `Settings`
+- `PATCH /api/v1/me/settings` () `Settings` → 200 `Settings`
+- `GET /api/v1/model` () `void` → 200 `Model`
+- `POST /api/v1/predict` () `Single` → 200 `Result`
+- `POST /api/v1/predict/batch` () `Batch` → 200 `Results`
+- `POST /api/v1/predict/jobs` (idempotency-key) `Bulk` → 202 `Job`
+- `GET /api/v1/predict/jobs/{id}` (id, limit, cursor, include_total) `void` → 200 `Job`
+- `DELETE /api/v1/predictions/{id}/feedback` (id) `void` → 204 `void`
+- `POST /api/v1/predictions/{id}/feedback` (id) `Suggest` → 201 `Feedback`
+- `GET /api/v1/reports` (kind, limit, cursor, include_total) `void` → 200 `Page_Report_`
+- `POST /api/v1/reports` (Idempotency-Key) `Export` → 202 `Report`
+- `GET /api/v1/reports/{id}` (id) `void` → 200 `Report`
+- `GET /api/v1/reports/{id}/download` (id) `void` → 200 `Download`
+- `GET /api/v1/reports/{id}/file` (id, expires, sig) `void` → 200 `void`
+- `GET /api/v1/runs` (status, video_id, kind, from, to, limit, cursor, include_total) `void` → 200 `Page_RunBrief_`
+- `GET /api/v1/runs/{id}` (id) `void` → 200 `RunBrief`
+- `POST /api/v1/runs/{id}/cancel` (id) `void` → 202 `RunBrief`
+- `GET /api/v1/runs/{id}/events` (id) `void` → 200 `Events`
+- `GET /api/v1/runs/{id}/recommendations` (id) `void` → 200 `Recommendations`
+- `POST /api/v1/runs/{id}/retry` (id) `void` → 202 `RunBrief`
+- `GET /api/v1/runs/{id}/summary` (id) `void` → 200 `SentimentSummary`
+- `GET /api/v1/runs/{id}/topics` (id) `void` → 200 `Topics`
+- `POST /api/v1/runs/{id}/topics` (id) `void` → 202 `Topics`
+- `GET /api/v1/runs/{id}/trend` (id, granularity) `void` → 200 `TrendResponse`
+- `GET /api/v1/videos` (q, archived, status, sort, limit, cursor, include_total) `void` → 200 `Page_VideoSummary_`
+- `POST /api/v1/videos` (Idempotency-Key) `Submit` → 202 `Submission`
+- `POST /api/v1/videos/validate` () `URLs` → 200 `Validations`
+- `DELETE /api/v1/videos/{id}` (id) `void` → 204 `void`
+- `GET /api/v1/videos/{id}` (id) `void` → 200 `VideoDetail`
+- `GET /api/v1/videos/{id}/comments` (id, run_id, limit, cursor, include_total, q, sentiment, min_confidence, max_confidence, published_from, published_to, min_likes, is_reply, language, status, has_feedback, ids, sort) `void` → 200 `Page_CommentItem_`
+- `POST /api/v1/videos/{id}/restore` (id) `void` → 200 `VideoSummary`
+- `POST /api/v1/videos/{id}/runs` (id, Idempotency-Key) `Reanalysis` → 202 `RunBrief`
+- `GET /metrics` () `void` → 200 `string`

@@ -1,0 +1,49 @@
+{
+  "name": "react-example",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "dev:demo": "VITE_DATA_MODE=mock vite --port=3000 --host=127.0.0.1",
+    "build": "vite build",
+    "build:api": "VITE_DATA_MODE=api vite build",
+    "build:preview": "vite build --mode preview",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-query": "^5.108.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.25.0",
+    "jsdom": "^31.2.0",
+    "msw": "^3.0.10",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

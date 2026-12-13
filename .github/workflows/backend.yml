@@ -1,0 +1,134 @@
+name: Creator Insights
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres@localhost/postgres
+      REDIS_URL: redis://localhost:6379/1
+      CI_INTEGRATION: "1"
+      YOUTUBE_APPROVED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r backend/dev.txt -c backend/runtime.lock
+      - run: ruff check --select E9,F63,F7,F82 backend inference_service tests ml
+      - run: mypy --ignore-missing-imports --follow-imports=skip backend/schema.py
+      - run: alembic upgrade head
+      - run: python -m pytest tests -q
+      - run: python -m backend.generate && git diff --exit-code -- contracts frontend/src/api/generated.ts
+      - run: npx --yes --package typescript@5.9.3 tsc --noEmit --strict contracts/api-types.ts
+      - run: docker compose config -q
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.5 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.22.0 }
+      - name: Browser journeys with isolated content and scoring doubles
+        env:
+          APP_ENV: test
+          APP_MODE: demo
+          ORIGIN: http://127.0.0.1:3000
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+          VITE_DATA_MODE: api
+          VITE_API_BASE_URL: /api/v1
+        run: |
+          export REPORT_SECRET="$(openssl rand -hex 32)"
+          python -m uvicorn tests.browser_fixture:app --host 127.0.0.1 --port 8000 &
+          api=$!
+          cd frontend
+          bun install --frozen-lockfile
+          bun x playwright install --with-deps chromium
+          bun run dev --strictPort &
+          web=$!
+          trap 'kill "$web" "$api" || true' EXIT
+          curl -fsS --retry 30 --retry-connrefused "$ORIGIN/api/v1/health" >/dev/null
+          bun x playwright test e2e/creator-insights.spec.ts
+      - run: pip install pip-audit && pip-audit -r backend/dev.txt
+  browser-release:
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/browser.yml
+  candidate:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [backend, frontend, images, secrets, browser-release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package reviewed source without private data or model weights
+        run: |
+          git archive --format=tar.gz -o candidate.tar.gz HEAD -- backend ml inference_service utils/sentiment_predictor.py frontend/src frontend/package.json frontend/bun.lock frontend/index.html frontend/vite.config.ts frontend/tsconfig.json frontend/Dockerfile frontend/.dockerignore infra contracts docs Dockerfile docker-compose.yml .dockerignore alembic.ini .env.example
+          sha256sum candidate.tar.gz > candidate.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ github.sha }}
+          path: |
+            candidate.tar.gz
+            candidate.sha256
+          retention-days: 7
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [api, inference]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target ${{ matrix.target }} -t insights:ci .
+      - if: matrix.target == 'inference'
+        run: |
+          docker run --rm insights:ci python -c 'from utils import sentiment_predictor'
+          docker run --rm insights:ci pip freeze | sed -E 's/^(torch==[0-9.]+)\+cpu$/\1/' > runtime.txt
+          pipx run pip-audit --disable-pip --no-deps -r runtime.txt
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: insights:ci
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: 1.4.5 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.22.0 }
+      - if: hashFiles('frontend/package.json') != ''
+        working-directory: frontend
+        env:
+          VITE_DATA_MODE: api
+          VITE_API_BASE_URL: /api/v1
+        run: |
+          bun install --frozen-lockfile
+          bun run lint
+          bun x tsc -p e2e
+          bun run test
+          bun run build
+          if grep -Eq 'demo-memory-only-session-marker|mockTransport|SEED_VIDEOS|alex.ops@creatorinsights.demo' dist/assets/*.js; then
+            echo "Unexpected demo markers in production bundle"
+            exit 1
+          fi
+          if VITE_DATA_MODE=mock bun run build > "$RUNNER_TEMP/mock-build.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'Production build refused' "$RUNNER_TEMP/mock-build.log"
+          bun audit --audit-level=high

@@ -1,0 +1,27 @@
+{
+  "cardiffnlp/twitter-roberta-base-sentiment-latest": {
+    "revision": "3216a57f2a0d9c45a2e6c20157c20c49fb4bf9c7",
+    "file": "pytorch_model.bin",
+    "sha256": "4d24a3e32a88ed1c4e5b789fc6644e2e767500554e954b27dccf52a8e762cbae"
+  },
+  "SamLowe/roberta-base-go_emotions": {
+    "revision": "d75048347613a25d77de8cf6412eaae9fa7b26be",
+    "file": "model.safetensors",
+    "sha256": "84d6d338b4cf63f0ed3c990a0ce748d32d1d2965c072f4645accaa71af3888c0"
+  },
+  "BAAI/bge-small-en-v1.5": {
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "file": "model.safetensors",
+    "sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad"
+  },
+  "BAAI/bge-large-en-v1.5": {
+    "revision": "d4aa6901d3a41ba39fb536a557fa166f842b0e09",
+    "file": "model.safetensors",
+    "sha256": "45e1954914e29bd74080e6c1510165274ff5279421c89f76c418878732f64ae7"
+  },
+  "intfloat/e5-large-v2": {
+    "revision": "f169b11e22de13617baa190a028a32f3493550b6",
+    "file": "model.safetensors",
+    "sha256": "d741c1a688a6169af0ecb5a047c44645cd992c31e1bf431269f98bba9ae2911a"
+  }
+}
