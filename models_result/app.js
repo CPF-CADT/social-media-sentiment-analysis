@@ -17,6 +17,7 @@ const EMBEDDING_LABELS = {
 const CLASSIFIER_LABELS = {
   logistic: "Logistic Regression",
   svm: "Linear SVM",
+  cnn_bilstm: "CNN + Bi-LSTM",
   other: "Other",
 };
 
@@ -35,6 +36,7 @@ function detectClassifier(name) {
   const s = name.toLowerCase();
   if (s.includes("logistic")) return "logistic";
   if (s.includes("svm")) return "svm";
+  if (s.includes("cnn_bilstm")) return "cnn_bilstm";
   return "other";
 }
 
@@ -83,7 +85,7 @@ function setModels(rawSummaries, sourceLabel) {
   state.models = rawSummaries
     .map(normalizeSummary)
     .filter((m) => ["tfidf", "word2vec", "fasttext"].includes(m.embedding)
-      && ["logistic", "svm"].includes(m.classifier));
+      && ["logistic", "svm", "cnn_bilstm"].includes(m.classifier));
   if (!state.models.length) {
     showBanner("No *_summary.json files found.");
     document.getElementById("status-text").textContent = "0 models loaded";
@@ -264,7 +266,7 @@ function renderMatrix() {
     return;
   }
   const embeddings = ["tfidf", "word2vec", "fasttext"];
-  const classifiers = ["logistic", "svm"];
+  const classifiers = ["logistic", "svm", "cnn_bilstm"];
   const maxTest = Math.max(...state.models.map((m) => m.test_acc));
 
   const rows = embeddings
@@ -292,6 +294,7 @@ function renderMatrix() {
           <th>Feature Extractor</th>
           <th>Logistic Regression</th>
           <th>Linear SVM</th>
+          <th>CNN + Bi-LSTM</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
