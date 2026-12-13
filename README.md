@@ -11,7 +11,7 @@ Engagement metrics do not show what people actually think, and reading comments 
 1. **Collect:** comments from Facebook, TikTok, Instagram, and YouTube through permitted APIs or other authorized methods.
 2. **Clean:** remove noise, duplicates, and conflicting labels.
 3. **Relabel:** use GloVe, Word2Vec, and FastText embeddings to produce three datasets.
-4. **Train:** compare Logistic Regression and Linear SVM on TF-IDF features, using a 70/15/15 stratified split.
+4. **Train:** compare Logistic Regression, Linear SVM, and Naive Bayes on TF-IDF features, using a 70/15/15 stratified split.
 5. **Compare:** review accuracy, F1, and confusion matrices in a dashboard.
  
 ## Project Structure

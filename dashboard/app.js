@@ -17,6 +17,7 @@ const EMBEDDING_LABELS = {
 const CLASSIFIER_LABELS = {
   logistic: "Logistic Regression",
   svm: "Linear SVM",
+  nb: "Naive Bayes",
   other: "Other",
 };
 
@@ -32,6 +33,7 @@ function detectClassifier(name) {
   const s = name.toLowerCase();
   if (s.includes("logistic")) return "logistic";
   if (s.includes("svm")) return "svm";
+  if (s.includes("_nb") || s.includes("naive")) return "nb";
   return "other";
 }
 
@@ -256,7 +258,7 @@ function renderMatrix() {
     return;
   }
   const embeddings = ["glove", "word2vector", "fasttext"];
-  const classifiers = ["logistic", "svm"];
+  const classifiers = ["logistic", "svm", "nb"];
   const maxTest = Math.max(...state.models.map((m) => m.test_acc));
 
   const rows = embeddings
@@ -284,6 +286,7 @@ function renderMatrix() {
           <th>Embedding</th>
           <th>Logistic Regression</th>
           <th>Linear SVM</th>
+          <th>Naive Bayes</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
