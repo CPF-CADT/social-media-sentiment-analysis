@@ -356,7 +356,7 @@ function renderChart(models) {
     .join("");
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" width="100%" style="min-width:${width}px;">
+    <svg viewBox="0 0 ${width} ${height}" width="100%" style="display:block;max-width:100%;height:auto;">
       ${legend}
       ${gridLines}
       ${bars}
