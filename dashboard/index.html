@@ -29,11 +29,11 @@
 
     <section class="panel controls-panel">
       <div class="control-group">
-        <span class="control-label">Embedding</span>
+        <span class="control-label">Feature Extractor</span>
         <div class="pill-group" id="embedding-filters">
           <button class="pill active" data-filter="all" type="button">All</button>
-          <button class="pill" data-filter="glove" type="button">GloVe</button>
-          <button class="pill" data-filter="word2vector" type="button">Word2Vec</button>
+          <button class="pill" data-filter="tfidf" type="button">TF-IDF</button>
+          <button class="pill" data-filter="word2vec" type="button">Word2Vec</button>
           <button class="pill" data-filter="fasttext" type="button">FastText</button>
         </div>
       </div>
@@ -44,7 +44,6 @@
           <button class="pill active" data-filter="all" type="button">All</button>
           <button class="pill" data-filter="logistic" type="button">Logistic Regression</button>
           <button class="pill" data-filter="svm" type="button">Linear SVM</button>
-          <button class="pill" data-filter="nb" type="button">Naive Bayes</button>
         </div>
       </div>
 
@@ -67,7 +66,7 @@
               <th data-sort="train_acc" class="num">Train Acc</th>
               <th data-sort="val_acc" class="num">Val Acc</th>
               <th data-sort="test_acc" class="num sorted-desc">Test Acc (±95% CI)</th>
-              <th data-sort="overfit_gap" class="num">Overfit Gap</th>
+              <th data-sort="abs_gap" class="num">Absolute Train–Test Gap</th>
               <th data-sort="macro_f1" class="num">Test Macro F1</th>
               <th data-sort="neg_recall" class="num">Negative Recall</th>
               <th>Per-Class F1 (Neg / Neu / Pos)</th>
@@ -82,8 +81,8 @@
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2>Embedding × Classifier Matrix</h2>
-          <p class="panel-desc">Side-by-side Test Accuracy &amp; Macro F1 across embeddings and classifiers.</p>
+          <h2>Feature Extractor × Classifier Matrix</h2>
+          <p class="panel-desc">Side-by-side Test Accuracy &amp; Macro F1 across feature extractors and classifiers.</p>
         </div>
       </div>
       <div id="matrix-grid" class="matrix-wrap"></div>
@@ -93,7 +92,7 @@
       <div class="panel-header">
         <div>
           <h2>Train vs Validation vs Test Accuracy</h2>
-          <p class="panel-desc">Visualizes generalization and train-to-test gap per model (0%–100%).</p>
+          <p class="panel-desc">Compare accuracy across splits; a smaller absolute train–test gap means closer train and test performance.</p>
         </div>
       </div>
       <div id="chart-container" class="chart-wrap"></div>

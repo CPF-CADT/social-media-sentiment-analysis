@@ -8,8 +8,8 @@ const state = {
 };
 
 const EMBEDDING_LABELS = {
-  glove: "GloVe",
-  word2vector: "Word2Vec",
+  tfidf: "TF-IDF",
+  word2vec: "Word2Vec",
   fasttext: "FastText",
   other: "Other",
 };
@@ -17,15 +17,17 @@ const EMBEDDING_LABELS = {
 const CLASSIFIER_LABELS = {
   logistic: "Logistic Regression",
   svm: "Linear SVM",
-  nb: "Naive Bayes",
   other: "Other",
 };
 
-function detectEmbedding(name, dataset = "") {
-  const s = `${name} ${dataset}`.toLowerCase();
-  if (s.includes("glove")) return "glove";
-  if (s.includes("word2vec") || s.includes("word2vector")) return "word2vector";
-  if (s.includes("fasttext")) return "fasttext";
+function detectEmbedding(raw) {
+  if (raw.feature_extractor && EMBEDDING_LABELS[raw.feature_extractor]) {
+    return raw.feature_extractor;
+  }
+  const s = raw.model_name.toLowerCase();
+  if (s.startsWith("tfidf")) return "tfidf";
+  if (s.startsWith("word2vec")) return "word2vec";
+  if (s.startsWith("fasttext")) return "fasttext";
   return "other";
 }
 
@@ -33,7 +35,6 @@ function detectClassifier(name) {
   const s = name.toLowerCase();
   if (s.includes("logistic")) return "logistic";
   if (s.includes("svm")) return "svm";
-  if (s.includes("_nb") || s.includes("naive")) return "nb";
   return "other";
 }
 
@@ -46,7 +47,7 @@ function normalizeSummary(raw) {
     dataset: raw.dataset || "-",
     random_state: raw.random_state ?? "-",
     split_sizes: raw.split_sizes || {},
-    embedding: detectEmbedding(raw.model_name, raw.dataset),
+    embedding: detectEmbedding(raw),
     classifier: detectClassifier(raw.model_name),
     train_acc: trainAcc,
     train_f1: Number(raw.train?.macro_f1 ?? 0),
@@ -54,7 +55,7 @@ function normalizeSummary(raw) {
     val_f1: Number(raw.validation?.macro_f1 ?? 0),
     test_acc: testAcc,
     margin_95: Number(raw.test?.margin_95 ?? 0),
-    overfit_gap: trainAcc - testAcc,
+    abs_gap: Math.abs(trainAcc - testAcc),
     macro_f1: Number(raw.test?.macro_f1 ?? 0),
     neg_recall: Number(raw.test?.negative_recall ?? 0),
     report: raw.test?.classification_report || {},
@@ -79,7 +80,10 @@ function showBanner(msg) {
 }
 
 function setModels(rawSummaries, sourceLabel) {
-  state.models = rawSummaries.map(normalizeSummary);
+  state.models = rawSummaries
+    .map(normalizeSummary)
+    .filter((m) => ["tfidf", "word2vec", "fasttext"].includes(m.embedding)
+      && ["logistic", "svm"].includes(m.classifier));
   if (!state.models.length) {
     showBanner("No *_summary.json files found.");
     document.getElementById("status-text").textContent = "0 models loaded";
@@ -154,16 +158,18 @@ function renderKpis(models) {
     grid.innerHTML = "";
     return;
   }
-  const bestTest = [...models].sort((a, b) => b.test_acc - a.test_acc)[0];
+  const bestGeneralizing = [...models].sort((a, b) =>
+    b.test_acc - a.test_acc || a.abs_gap - b.abs_gap
+  )[0];
   const bestF1 = [...models].sort((a, b) => b.macro_f1 - a.macro_f1)[0];
   const bestNeg = [...models].sort((a, b) => b.neg_recall - a.neg_recall)[0];
-  const lowestGap = [...models].sort((a, b) => a.overfit_gap - b.overfit_gap)[0];
+  const lowestGap = [...models].sort((a, b) => a.abs_gap - b.abs_gap)[0];
 
   const cards = [
     {
-      label: "Best Test Accuracy",
-      value: `${pct(bestTest.test_acc)} ± ${pct(bestTest.margin_95)}`,
-      model: bestTest.model_name,
+      label: "Best Generalizing Model",
+      value: `${pct(bestGeneralizing.test_acc)} ± ${pct(bestGeneralizing.margin_95)}`,
+      model: `${bestGeneralizing.model_name} · absolute gap ${pct(bestGeneralizing.abs_gap)}`,
     },
     {
       label: "Best Test Macro F1",
@@ -176,8 +182,8 @@ function renderKpis(models) {
       model: bestNeg.model_name,
     },
     {
-      label: "Smallest Overfit Gap (Train − Test)",
-      value: pct(lowestGap.overfit_gap),
+      label: "Smallest Absolute Train–Test Gap",
+      value: pct(lowestGap.abs_gap),
       model: lowestGap.model_name,
     },
   ];
@@ -207,7 +213,7 @@ function renderTable(models) {
   const maxVal = Math.max(...models.map((m) => m.val_acc));
   const maxF1 = Math.max(...models.map((m) => m.macro_f1));
   const maxNeg = Math.max(...models.map((m) => m.neg_recall));
-  const minGap = Math.min(...models.map((m) => m.overfit_gap));
+  const minGap = Math.min(...models.map((m) => m.abs_gap));
 
   tbody.innerHTML = models
     .map((m) => {
@@ -233,7 +239,7 @@ function renderTable(models) {
           <td class="num ${m.test_acc === maxTest ? "best-cell" : ""}">
             ${pct(m.test_acc)} <span style="color:var(--muted);font-weight:400;">± ${pct(m.margin_95)}</span>
           </td>
-          <td class="num ${m.overfit_gap === minGap ? "best-cell" : ""}">${pct(m.overfit_gap)}</td>
+          <td class="num ${m.abs_gap === minGap ? "best-cell" : ""}">${pct(m.abs_gap)}</td>
           <td class="num ${m.macro_f1 === maxF1 ? "best-cell" : ""}">${pct(m.macro_f1)}</td>
           <td class="num ${m.neg_recall === maxNeg ? "best-cell" : ""}">${pct(m.neg_recall)}</td>
           <td>
@@ -257,8 +263,8 @@ function renderMatrix() {
     wrap.innerHTML = "";
     return;
   }
-  const embeddings = ["glove", "word2vector", "fasttext"];
-  const classifiers = ["logistic", "svm", "nb"];
+  const embeddings = ["tfidf", "word2vec", "fasttext"];
+  const classifiers = ["logistic", "svm"];
   const maxTest = Math.max(...state.models.map((m) => m.test_acc));
 
   const rows = embeddings
@@ -271,7 +277,7 @@ function renderMatrix() {
           return `
             <td class="${bestCls}" style="cursor:pointer;" data-inspect="${m.model_name}">
               <div class="matrix-main">${pct(m.test_acc)}</div>
-              <div class="matrix-sub">F1 ${pct(m.macro_f1)} · Gap ${pct(m.overfit_gap)}</div>
+              <div class="matrix-sub">F1 ${pct(m.macro_f1)} · Abs gap ${pct(m.abs_gap)}</div>
             </td>`;
         })
         .join("");
@@ -283,10 +289,9 @@ function renderMatrix() {
     <table class="matrix-table">
       <thead>
         <tr>
-          <th>Embedding</th>
+          <th>Feature Extractor</th>
           <th>Logistic Regression</th>
           <th>Linear SVM</th>
-          <th>Naive Bayes</th>
         </tr>
       </thead>
       <tbody>${rows}</tbody>
@@ -338,8 +343,9 @@ function renderChart(models) {
       bars += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h, 0)}" rx="3" fill="${s.color}"><title>${m.model_name} ${s.label}: ${pct(val)}</title></rect>`;
     });
     const labelX = pad.left + idx * groupW + groupW / 2;
-    const shortName = m.model_name.replace("_tfidf_", "\n");
-    const [line1, line2] = shortName.split("\n");
+    const parts = m.model_name.split("_");
+    const line1 = parts[0] || m.model_name;
+    const line2 = parts.slice(1).join("_");
     bars += `
       <text x="${labelX}" y="${height - 28}" text-anchor="middle" fill="#e8eefc" font-size="11" font-weight="600">${line1 || m.model_name}</text>
       <text x="${labelX}" y="${height - 14}" text-anchor="middle" fill="#98a6c9" font-size="10.5">${line2 || ""}</text>`;
@@ -497,7 +503,7 @@ document.querySelectorAll("#comparison-table thead th[data-sort]").forEach((th) 
       state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
     } else {
       state.sortKey = key;
-      state.sortDir = key === "model_name" || key === "dataset" || key === "overfit_gap" ? "asc" : "desc";
+      state.sortDir = key === "model_name" || key === "dataset" || key === "abs_gap" ? "asc" : "desc";
     }
     renderAll();
   });

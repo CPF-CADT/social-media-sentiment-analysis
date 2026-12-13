@@ -340,8 +340,8 @@ td {
   color: var(--muted);
 }
 
-.tag-glove { color: #93c5fd; border-color: rgba(147, 197, 253, 0.35); }
-.tag-word2vector { color: #6ee7b7; border-color: rgba(110, 231, 183, 0.35); }
+.tag-tfidf { color: #c4b5fd; border-color: rgba(196, 181, 253, 0.35); }
+.tag-word2vec { color: #6ee7b7; border-color: rgba(110, 231, 183, 0.35); }
 .tag-fasttext { color: #fcd34d; border-color: rgba(252, 211, 77, 0.35); }
 
 .best-cell {

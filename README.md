@@ -10,9 +10,9 @@ Engagement metrics do not show what people actually think, and reading comments 
  
 1. **Collect:** comments from Facebook, TikTok, Instagram, and YouTube through permitted APIs or other authorized methods.
 2. **Clean:** remove noise, duplicates, and conflicting labels.
-3. **Relabel:** use GloVe, Word2Vec, and FastText embeddings to produce three datasets.
-4. **Train:** compare Logistic Regression, Linear SVM, and Naive Bayes on TF-IDF features, using a 70/15/15 stratified split.
-5. **Compare:** review accuracy, F1, and confusion matrices in a dashboard.
+3. **Baseline Dataset:** `data/comments_fasttext.csv` (`27,739` labeled comments).
+4. **Feature Extraction & Training:** compare 4 feature extractors (`TF-IDF`, `Word2Vec`, `FastText`, `GloVe`) × 3 classifiers (`Logistic Regression`, `Linear SVM`, `Naive Bayes`) using a 70/15/15 stratified split (`notebooks/tfidf_logistic_svm_nb.ipynb`, `word2vec_logistic_svm_nb.ipynb`, `fasttext_logistic_svm_nb.ipynb`, `glove_logistic_svm_nb.ipynb`).
+5. **Compare:** review accuracy, F1, and confusion matrices in the dashboard (`dashboard/`).
  
 ## Project Structure
  
