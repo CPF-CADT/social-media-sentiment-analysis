@@ -20,8 +20,11 @@ keys.txt
 /data/*
 !/data/download_data_set.py
 !/data/video_links.csv
-!/data/commmnet_24k.csv
-!/data/commmnet_24k_split.csv
+!/data/commmnet.csv
+!/data/comments_clean.csv
+!/data/comments_word2vec.csv
+!/data/comments_glove.csv
+
 
 # Local research references and experiments
 /paper/
