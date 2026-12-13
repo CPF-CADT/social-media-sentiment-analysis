@@ -95,6 +95,7 @@ jobs:
   images:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         target: [api, inference]
     steps:
