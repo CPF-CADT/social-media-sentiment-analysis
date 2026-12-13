@@ -1,116 +1,48 @@
 # Social Media Sentiment Analysis
-
-A consent-based machine learning system that analyzes comments from authorized platform exports or APIs, classifying them as **positive, negative, or neutral** to help local businesses understand their audience.
-
-## MVP
-
-The current app is a local Streamlit workflow. It supports:
-
-- CSV upload with a required `text` column and optional `label` column
-- Human labeling of comments before training
-- Word and character TF-IDF features for English, Khmer, and Romanized Khmer
-- Logistic-regression sentiment classification
-- Audience sentiment counts and single-text analysis
-- Downloading the labeled dataset
-
-It deliberately does not scrape Facebook pages, collect private data, or publish automated comments. A future connector should use an authorized Meta API integration for Pages the business owns or manages, with consent and App Review where required.
-
-### Run locally
-
+ 
+A consent-based machine learning system that classifies social media comments as **positive, negative, or neutral** to help local businesses understand their audience.
+ 
+## Problem
+ 
+Engagement metrics do not show what people actually think, and reading comments by hand is slow, especially with Khmer, Romanized Khmer, and mixed-language text.
+ 
+## Workflow
+ 
+1. **Collect:** comments from Facebook, TikTok, Instagram, and YouTube through permitted APIs or other authorized methods.
+2. **Clean:** remove noise, duplicates, and conflicting labels.
+3. **Relabel:** use GloVe, Word2Vec, and FastText embeddings to produce three datasets.
+4. **Train:** compare Logistic Regression and Linear SVM on TF-IDF features, using a 70/15/15 stratified split.
+5. **Compare:** review accuracy, F1, and confusion matrices in a dashboard.
+ 
+## Project Structure
+ 
+| Folder | Contents |
+|---|---|
+| `data/` | Raw, cleaned, and relabeled comments |
+| `annotation/` | Relabeling notebooks |
+| `notebooks/` | Cleaning, EDA, and model training |
+| `models/` | Trained models and evaluation results |
+| `scripts/` | Helper scripts |
+| `dashboard/` | Model comparison dashboard |
+ 
+## View the Dashboard
+ 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-streamlit run app.py
+python3 -m http.server 8000
 ```
-
-### Authorized Facebook browser collection
-
-`facebook_reel_comments.py` contains a Selenium helper for an already-authenticated, authorized browser session. It selects **All comments**, expands visible replies, scrolls only the comments panel with a five-second pause, and writes exactly one CSV column named `comment`. Duplicate comment text is intentionally preserved.
-
-The helper does not handle credentials, cookies, CAPTCHA solving, or posting. Example after you create your own Selenium driver and complete any login/CAPTCHA manually:
-
-```python
-from facebook_reel_comments import collect_reel_comments
-
-rows = collect_reel_comments(driver, "comments.csv")
-print(f"Saved {rows} comments")
-```
-
-If Chrome is already exposed through Selenium remote debugging and the Reel is open:
-
-```bash
-python run_comments.py --output comments.csv --pause 5
-```
-
-CSV example:
-
-```csv
-text,label
-សេវាកម្មល្អណាស់,positive
-ថ្លៃពេក,negative
-ធម្មតា,neutral
-```
-
-## 1. Problem
-
-Social media engagement metrics do not always reflect audience opinions. Manually analyzing large numbers of comments is time-consuming, especially with Khmer Unicode, Romanized Khmer, and mixed-language text.
-
-## 2. Dataset
-
-- **Sources:** Facebook, TikTok, Instagram, and YouTube
-- **Data:** Comments collected through permitted APIs or other authorized methods
-- **Target:** comment sentiment
-- **Labels:** Positive, Negative, Neutral
-- **YouTube notebook data:** `data/commmnet_24k.csv` currently has 27,799 rows. Run the EDA notebook to create `data/comment_24k_clean.csv`, which contains model-specific text columns and the sentiment label. The training notebook then creates its own stratified random split.
-- **External data attribution and license:** see [`data/external/AmaanP314-youtube-comment-sentiment/README.md`](data/external/AmaanP314-youtube-comment-sentiment/README.md). The source dataset is marked CC BY-SA 4.0.
-
-Notebook workflow and run order: see [`notebooks/README.md`](notebooks/README.md).
-
-## 3. Machine Learning Approach
-
-The YouTube notebook workflow performs supervised three-class English sentiment classification. It compares word/character TF-IDF with a frozen BGE-base encoder, using a `LinearSVC` classifier and training-only cross-validation for separate `C` selection. Both models are evaluated on validation data. See [`notebooks/README.md`](notebooks/README.md) for the run order and full settings.
-
-## 4. Expected Outcome
-
-A web application that allows users to track supported social media posts, classify accessible comments, and visualize positive, negative, and neutral sentiment percentages.
-
-## 5. Risks
-
+ 
+Open <http://localhost:8000/dashboard/>.
+ 
+## Expected Outcome
+ 
+A web app that tracks supported posts, classifies their comments, and shows the share of positive, negative, and neutral sentiment.
+ 
+## Risks
+ 
 - Platform API restrictions may limit comment collection.
-- Romanized Khmer, slang, and sarcasm may reduce classification accuracy.
-
-## Project Roadmap
-
-The project follows these steps to develop a YouTube comment sentiment analysis system:
-
-1. **Data Collection**
-   - Method: YouTube Data API.
-   - Collect video metadata, comments, video IDs, and timestamps.
-
-2. **Data Labeling**
-   - Method: LLM-assisted labeling with human verification.
-   - Assign three sentiment classes: Positive, Negative, and Neutral.
-   - Label original comments before text cleaning.
-
-3. **Data Preprocessing**
-   - Method: NLP text cleaning.
-   - Apply lowercasing, URL and noise removal, tokenization, and stopword removal while preserving meaningful sentiment expressions.
-
-4. **Feature Extraction**
-   - Method: TF-IDF Vectorization.
-   - Convert cleaned comments into numerical feature vectors.
-
-5. **Model Training**
-   - Method: Supervised Machine Learning.
-   - Train and compare Naïve Bayes, Logistic Regression, and SVM using an 80/20 train-test split.
-
-6. **Model Evaluation**
-   - Method: Classification Metrics.
-   - Evaluate using Accuracy, Precision, Recall, F1-score, and Confusion Matrix.
-
-7. **Dashboard Development**
-   - Method: FastAPI, HTML, CSS, and data visualization.
-   - Display sentiment distribution, individual video analysis, and overall audience sentiment.
-   
-Gemma 4 (31B)
+- Romanized Khmer, slang, and sarcasm may reduce accuracy.
+ 
+## Attribution
+ 
+External data is licensed under CC BY-SA 4.0. See [`data/external/`](data/external/).
+ 
