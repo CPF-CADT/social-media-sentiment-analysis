@@ -12,7 +12,7 @@ def build_manifest() -> Path:
         for p in MODELS_DIR.glob("*/*_summary.json")
         if p.is_file()
         and p.parent.name.startswith(("tfidf_", "word2vec_", "fasttext_"))
-        and p.parent.name.endswith(("_logistic", "_svm"))
+        and p.parent.name.endswith(("_logistic", "_svm", "_cnn_bilstm"))
     )
     manifest_path = MODELS_DIR / "manifest.json"
     manifest_path.write_text(
