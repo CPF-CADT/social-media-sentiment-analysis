@@ -1,2 +1,3 @@
 # False positive: a SHA-256 file checksum beside the filename key.csv (label-fix branch).
 012db06cb2bcca274937353320edd13410b420c4:annotation/labels/merge_report.json:generic-api-key:167
+b92aa4dd0e40760cfedcbfcba9971593c659c713:.env:gcp-api-key:1
