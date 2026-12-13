@@ -62,7 +62,7 @@ import { usePageVisible } from '../hooks/useEnvironmentStatus';
 
 function VideoDetailSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading video details">
+    <div className="space-y-6" role="status" aria-busy="true" aria-label="Loading video details">
       <div className="ci-card p-6 grid grid-cols-1 gap-6 md:grid-cols-12">
         <SkeletonBlock className="aspect-video w-full md:col-span-5 rounded-xl" />
         <div className="md:col-span-7 space-y-4">

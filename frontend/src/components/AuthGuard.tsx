@@ -94,6 +94,7 @@ export function SessionBootstrap({ children }: { children: ReactNode }) {
     return (
       <div
         className="min-h-screen bg-[#fbfcfb] p-6 sm:p-10 max-w-5xl mx-auto space-y-6"
+        role="status"
         aria-busy="true"
         aria-label="Restoring session"
       >

@@ -243,7 +243,7 @@ export function ReportsPage() {
       )}
 
       {reportsQuery.isLoading && (
-        <div className="ci-card p-6 space-y-3" aria-busy="true" aria-label="Loading reports">
+        <div className="ci-card p-6 space-y-3" role="status" aria-busy="true" aria-label="Loading reports">
           {Array.from({ length: 4 }).map((_, i) => (
             <SkeletonBlock key={i} className="h-14 w-full" />
           ))}

@@ -59,7 +59,7 @@ const queryClient = new QueryClient({
 
 function RouteLoadingFallback() {
   return (
-    <div className="space-y-4 p-4" aria-busy="true" aria-label="Loading page">
+    <div className="space-y-4 p-4" role="status" aria-busy="true" aria-label="Loading page">
       <SkeletonBlock className="h-8 w-48" />
       <SkeletonBlock className="h-64 w-full rounded-2xl" />
     </div>

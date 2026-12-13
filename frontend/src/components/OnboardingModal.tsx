@@ -98,7 +98,7 @@ export function OnboardingModal({ open, onCompleted }: OnboardingModalProps) {
       maxWidthClass="max-w-xl"
     >
       <div className="space-y-5">
-        <div className="flex gap-2" aria-label="Onboarding progress">
+        <div className="flex gap-2" role="progressbar" aria-label="Onboarding progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
           {[1, 2, 3].map((idx) => (
             <div
               key={idx}

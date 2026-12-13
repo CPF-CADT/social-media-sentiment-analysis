@@ -49,7 +49,7 @@ import { SENTIMENT_COLORS, SENTIMENT_TEXT_COLORS } from '../constants/sentiment'
 
 function OverviewSkeleton() {
   return (
-    <div className="space-y-8" aria-busy="true" aria-label="Loading overview">
+    <div className="space-y-8" role="status" aria-busy="true" aria-label="Loading overview">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="ci-card p-6 space-y-3">

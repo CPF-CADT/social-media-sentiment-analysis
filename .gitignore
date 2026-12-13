@@ -24,7 +24,7 @@ keys.txt
 !/data/comments_clean.csv
 !/data/comments_word2vec.csv
 !/data/comments_glove.csv
-
+!/data/comments_fasttext.csv
 
 # Local research references and experiments
 /paper/
@@ -52,3 +52,6 @@ build/
 
 # macOS
 .DS_Store
+
+# Database backups
+backups/
