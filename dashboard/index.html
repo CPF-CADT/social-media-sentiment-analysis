@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model Comparison Dashboard — Sentiment Analysis</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">models/*/*_summary.json</p>
+        <h1>Sentiment Model Comparison</h1>
+        <p class="subtitle" id="status-text">Loading model summaries…</p>
+      </div>
+      <div class="topbar-actions">
+        <label class="btn btn-secondary" for="folder-input">
+          Load <code>models/</code> folder
+          <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
+        </label>
+        <button id="reload-btn" class="btn btn-primary" type="button">Reload Manifest</button>
+      </div>
+    </header>
+
+    <section id="banner" class="banner hidden" role="status"></section>
+
+    <section class="kpi-grid" id="kpi-grid" aria-label="Key performance highlights"></section>
+
+    <section class="panel controls-panel">
+      <div class="control-group">
+        <span class="control-label">Embedding</span>
+        <div class="pill-group" id="embedding-filters">
+          <button class="pill active" data-filter="all" type="button">All</button>
+          <button class="pill" data-filter="glove" type="button">GloVe</button>
+          <button class="pill" data-filter="word2vector" type="button">Word2Vec</button>
+          <button class="pill" data-filter="fasttext" type="button">FastText</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Classifier</span>
+        <div class="pill-group" id="classifier-filters">
+          <button class="pill active" data-filter="all" type="button">All</button>
+          <button class="pill" data-filter="logistic" type="button">Logistic Regression</button>
+          <button class="pill" data-filter="svm" type="button">Linear SVM</button>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Comparison Table</h2>
+          <p class="panel-desc">Click column headers to sort. Click any row to inspect its confusion matrix and per-class report.</p>
+        </div>
+        <span class="badge-muted" id="row-count-badge">0 models</span>
+      </div>
+      <div class="table-wrap">
+        <table id="comparison-table">
+          <thead>
+            <tr>
+              <th data-sort="model_name">Model</th>
+              <th data-sort="dataset">Dataset</th>
+              <th data-sort="train_acc" class="num">Train Acc</th>
+              <th data-sort="val_acc" class="num">Val Acc</th>
+              <th data-sort="test_acc" class="num sorted-desc">Test Acc (±95% CI)</th>
+              <th data-sort="overfit_gap" class="num">Overfit Gap</th>
+              <th data-sort="macro_f1" class="num">Test Macro F1</th>
+              <th data-sort="neg_recall" class="num">Negative Recall</th>
+              <th>Per-Class F1 (Neg / Neu / Pos)</th>
+              <th class="num">Details</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Embedding × Classifier Matrix</h2>
+            <p class="panel-desc">Side-by-side Test Accuracy &amp; Macro F1 across embeddings and classifiers.</p>
+          </div>
+        </div>
+        <div id="matrix-grid" class="matrix-wrap"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Train vs Validation vs Test Accuracy</h2>
+            <p class="panel-desc">Visualizes generalization and train-to-test gap per model.</p>
+          </div>
+        </div>
+        <div id="chart-container" class="chart-wrap"></div>
+      </section>
+    </section>
+
+    <section class="panel" id="detail-panel">
+      <div class="panel-header">
+        <div>
+          <h2 id="detail-title">Model Details</h2>
+          <p class="panel-desc" id="detail-subtitle">Select a model from the table above to inspect its confusion matrix and classification report.</p>
+        </div>
+        <div id="detail-meta" class="meta-pills"></div>
+      </div>
+      <div id="detail-body" class="detail-grid"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
