@@ -1,0 +1,6 @@
+# Install as /etc/cron.d/creator on the approved Linux host only.
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+COMPOSE_FILE=docker-compose.yml:infra/production.compose.yml
+*/5 * * * * root (cd /srv/creator && source /etc/creator/ops.env && python3 scripts/check_host.py) || logger -p daemon.alert -t creator "Health check failed. Inspect check_host output."
+15 2 * * * root (cd /srv/creator && source /etc/creator/ops.env && bash scripts/backup_host.sh) || logger -p daemon.alert -t creator "Backup failed. Inspect restic and PostgreSQL."

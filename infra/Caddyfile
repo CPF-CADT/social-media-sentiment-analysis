@@ -1,0 +1,32 @@
+{
+    metrics
+}
+:9180 {
+    metrics /metrics
+}
+{$DOMAIN} {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy no-referrer
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    }
+    request_body /api/v1/imports* {
+        max_size 11534336
+    }
+    request_body {
+        max_size 105906176
+    }
+    handle /api/v1/* {
+        reverse_proxy api:8000 {
+            header_up X-Forwarded-For {remote_host}
+        }
+    }
+    handle /metrics {
+        respond 404
+    }
+    handle {
+        reverse_proxy frontend:80
+    }
+}

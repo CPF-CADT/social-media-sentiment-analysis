@@ -1,5 +1,15 @@
 # Frozen model verification
 
+## Release review, 14 December 2026
+
+No trusted package or independent gold evidence was available. The team's 88% is a reported figure only. No accuracy, recall, throughput or latency was measured for the intended artifact. Native health returned artifact_missing, model_loaded=false, model_version=null and analysis_ready=false. Prediction requests failed closed. No substitute scores were issued.
+
+Package and adapter tests cover contract behavior with controlled inputs. Follow the [ML delivery and activation guide](MODEL_INTEGRATION_GUIDE.md) and attach the approved manifest digest, evidence digest, evaluation record, gate decision and real CSV results before revising this conclusion.
+
+## Historical notes
+
+The current review supersedes earlier counts, environment observations and procedures.
+
 **Decision — do not promote.** The leading documented candidate is utils/sentiment_predictor.py with word and character TF-IDF, two frozen classification models, three frozen embedding models and sklearn heads. There is no comparable independently verified ranking. No fine-tuning or LLM substitution was performed.
 
 The experiment branch final_test.py expects a validation score of 0.8151 and separate commmnet_24k.csv and split files. Validation is not an independent test. The ignored sentiment_model.metrics.json reports 15,531 training and 4,801 test examples, accuracy 0.7346 and macro-F1 0.6972. At confidence 0.84 it reports 0.8602 accuracy over only 0.5915 of inputs. No independently reproduced results, gold labels, weighted F1, class precision or recall, confusion matrix, calibration, confidence interval or full prediction coverage are available. The adjacent joblib lacks trusted provenance and was never deserialized.

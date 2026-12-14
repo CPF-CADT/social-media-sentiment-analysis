@@ -1,0 +1,23 @@
+# Model replacement guide · 14 December 2026
+
+**PASS for controlled registry switching. BLOCKED for the actual final artifact and independent evidence.** No replacement has been activated on staging or production.
+
+## Frozen contract
+
+Use contracts/openapi.json for the public transport and contracts/model-package.schema.json for the final package. POST /api/v1/predict accepts a JSON text field. /predict/batch accepts texts in input order (default 100 synchronous, 5,000 asynchronous through /predict/jobs). Each text is bounded to 5,000 characters. The internal authenticated /v1/predict takes request_id, texts (1–256) and optional cache. It returns model_version and one item per input, in order. Public single prediction wraps one prediction with model_version.
+
+A scored item has status scored, label negative, neutral or positive, probabilities keyed by all three lower-case labels, confidence equal to the maximum probability and low_confidence based on user settings. Values must be finite in [0,1] and sum to one within 1e-5. Map estimator class order explicitly. English is supported. Empty, unsupported and errored inputs must carry no label, probabilities or confidence. Validate request schemas, reject malformed or mismatched service responses and fail closed on unavailable inference. Missing models return 503. Gate denial returns 409. Embeddings must retain input order, finite coordinates and a consistent width for each model version.
+
+FastText uses NFKC, HTML decoding, contraction expansion, notebook tokenization, subword mean pooling and L2 normalization. The final ensemble uses its own versioned research-clean-v1 pipeline. Do not silently reuse preprocessing between architectures.
+
+## Operator sequence
+
+1. Receive a signed immutable export through an approved private channel. Record owner, source commit, training date, corpus hashes, license, estimator class order, preprocessing and tokenizer revisions. Review before deserializing. Reject unknown loaders.
+2. Follow [package and evaluation commands](MODEL_INTEGRATION_GUIDE.md) for the frozen ensemble. Pin runtime dependencies and complete offline caches. Recompute every payload hash and compare the manifest digest with an independent release record. Keep the previous image, pin and registry directory.
+3. Load the candidate in a separate private inference instance and isolated database. Verify readiness, warmup, golden probabilities, single/batch parity, unsupported language and embedding behavior against the research implementation. Only then register via backend.cli register-model. Registration reads the resident identity and does not activate.
+4. Run ml.evaluate against the frozen signed bundle with at least 1,500 adjudicated natural-mix examples. Verify reviewer, disagreement decisions, kappa, no overlap by video, ID or normalized text, frozen digest and original training digest. Require complete coverage, accuracy at least 85%, approved recall floors and human approval of per-class metrics, macro/weighted F1, Wilson interval, confusion matrix and calibration. Never insert fabricated evidence or use ALLOW_OVERRIDE in production.
+5. Run private real CSV acceptance and both browser paths. Compare SQL totals, model versions, historical run summaries, topic evidence, feedback and report content. Rehearse rollback. Re-evaluate against the identical bundle in the destination registry where required. Protect evidence from web access.
+6. During an approved maintenance window drain scoring and topics. Pin the new runtime, verify identity, register and qualify in the destination and activate through Admin Models. Capture the audit event, check analysis readiness and rerun smoke tests. The resident service must match the selected version. A single-resident switch can temporarily interrupt scoring.
+7. On failure close scoring intake, restore the prior compatible image and digest, verify the resident metadata, reactivate the previous independently qualified ID, then inspect health and audit events. Preserve historical versions and immutable predictions. Never roll production back to provisional FastText.
+
+tests/test_more.py test_candidate_switch_and_rollback exercised denial without evidence, identity mismatch, A → B → A, retained retired state and three activation audits in an isolated SQL double. It simulated qualification and resident metadata without creating evaluation rows. This test cannot establish final prediction quality or real historical cross-version acceptance. A matching final adapter changes only the inference runtime and package. A new architecture needs a reviewed loader and tests.

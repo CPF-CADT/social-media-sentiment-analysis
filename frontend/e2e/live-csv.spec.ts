@@ -70,7 +70,13 @@ test('real CSV ingestion, scoring or recovery, and ownership', async ({page,requ
   const progress=page.getByRole('region',{name:'Analysis progress'});
   if (state.model_version) {
     expect(state.analysis_ready).toBe(true);
-    expect(state.checks.verification).toBe('verified');
+    if (state.model_version.startsWith('provisional-fasttext-')) {
+      expect(state.model_state).toBe('provisional');
+      expect(state.checks.verification).toBe('unverified');
+      await expect(page.getByText(/Provisional FastText · Private test only/)).toBeVisible();
+    } else {
+      expect(state.checks.verification).toBe('verified');
+    }
     const read=async (url:string)=>{
       const result=await page.request.get(url,{headers});
       expect(result.status()).toBe(200);

@@ -4,6 +4,17 @@ from types import SimpleNamespace
 
 import pytest
 
+def test_access_logging_uses_route_templates(caplog):
+    import logging
+    from backend.core import app
+    from fastapi.testclient import TestClient
+    with caplog.at_level(logging.INFO), TestClient(app) as client:
+        assert logging.getLogger("uvicorn.access").disabled
+        client.get("/absent?sig=PRIVATE_TEST_QUERY")
+        assert "PRIVATE_TEST_QUERY" not in "\n".join(
+            r.getMessage() for r in caplog.records if r.name.startswith("uvicorn"))
+        assert any("elapsed_ms" in r.getMessage() for r in caplog.records)
+
 from inference_service.predictor import snapshot_hashes, WEIGHTS
 from ml.evaluate import reject_leakage
 from ml.provision import names

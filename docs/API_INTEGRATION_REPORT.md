@@ -1,5 +1,15 @@
 # Frontend and API reconciliation
 
+## Release review, 14 December 2026
+
+The API-mode browser used /api/v1 through a local proxy. POST /imports returned 201 (request 1dfc736c-b4be-4c11-ac65-3ded3efc4591), PATCH mapping returned 200 (06b3420f-edfe-414d-bc70-527775783dba), and commit returned 202 (67d992e0-2d96-4a78-b8c7-4d2cfa4157b8). Repeating the commit reused the run. RQ task d690fc8f-8901-4fcc-87a5-c8107c7a03ac reached the unavailable-model path. History exposed the failure, retry and cancellation.
+
+Admin list requests succeeded for an administrator. A regular user received 403. Both management PATCH requests returned 200 and invalidated the subject's old token. SQL-backed tests used controlled predictions for report submission, paginated listing, signed downloads and attachment validation. See the [endpoint inventory](ACCEPTANCE_MATRIX.md) for evidence limits.
+
+## Historical notes
+
+The current review supersedes earlier counts, environment observations and procedures.
+
 ## API-mode evidence · 13 December 2026
 
 [Endpoint, schema, page and database matrix](ACCEPTANCE_MATRIX.md). Chrome used the same-origin Vite proxy on 127.0.0.1:3012, forwarding /api/v1 to FastAPI on 8012. The production bundle defaults to API mode. Local API_PROXY_TARGET selects the test port. Direct cross-origin browser access has no CORS middleware. Set ORIGIN exactly, including port. Nginx routes and body limits were inspected only.

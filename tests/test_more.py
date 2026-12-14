@@ -31,6 +31,37 @@ class Analytics(unittest.TestCase):
         self.assertTrue(result["accuracy_ci_low"]<.75<result["accuracy_ci_high"])
 
 class Controls(Fixture):
+    def test_candidate_switch_and_rollback(self):
+        # Controlled in-memory fixture only. Nothing enters the runtime registry.
+        self.db.query("UPDATE users SET role='admin' WHERE display_name='first'")
+        manifests={}
+        for v in ('fixture-a','fixture-b'):
+            info=dict(version=v,artifact_sha256=v,manifest_sha256=v,library_versions={'test':'1'},
+                      pretrained={'test':v},training_dataset_sha256=v,snapshot_sha256=v,research_sha256=v)
+            manifests[v]=info
+            self.db.insert("model_versions",id=v,version=v,manifest=dump(info),status="candidate")
+        self.db.conn.commit()
+        def switch(v):
+            return self.client.post(prefix+'/admin/models/'+v+'/activate',headers=self.a,json={})
+        with patch.dict(os.environ,ALLOW_OVERRIDE='false'),patch('backend.models_api.remote') as resident:
+            self.assertEqual(switch('fixture-a').status_code,409)
+            # Simulate a prior successful qualification without writing any evaluation.
+            from backend import models_api
+            describe=models_api.describe
+            def qualified(db,m):
+                return describe(db,m)|dict(target_verified=True)
+            with patch('backend.models_api.describe',side_effect=qualified):
+                resident.return_value=manifests['fixture-a']
+                self.assertEqual(switch('fixture-a').status_code,200)
+                self.assertEqual(switch('fixture-b').status_code,503)
+                self.assertEqual(models_api.active(self.db)['version'],'fixture-a')
+                for v in ('fixture-b','fixture-a'):
+                    resident.return_value=manifests[v]
+                    self.assertEqual(switch(v).status_code,200)
+                    self.assertEqual(models_api.active(self.db)['version'],v)
+            self.assertEqual(len(self.db.query("SELECT * FROM audit_log WHERE action='activate'")),3)
+            self.assertEqual(len(self.db.query("SELECT * FROM model_versions WHERE status='retired'")),1)
+
     def test_admin_gate_and_audit(self):
         key=uid()
         self.db.query("UPDATE users SET role='admin' WHERE display_name='first'")

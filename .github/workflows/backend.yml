@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Package reviewed source without private data or model weights
         run: |
-          git archive --format=tar.gz -o candidate.tar.gz HEAD -- backend ml inference_service utils/sentiment_predictor.py frontend/src frontend/package.json frontend/bun.lock frontend/index.html frontend/vite.config.ts frontend/tsconfig.json frontend/Dockerfile frontend/.dockerignore infra contracts docs Dockerfile docker-compose.yml .dockerignore alembic.ini .env.example
+          git archive --format=tar.gz -o candidate.tar.gz HEAD -- backend ml inference_service utils/__init__.py utils/sentiment_predictor.py frontend/src frontend/e2e frontend/playwright.config.ts frontend/package.json frontend/bun.lock frontend/index.html frontend/vite.config.ts frontend/tsconfig.json frontend/Dockerfile frontend/.dockerignore infra contracts docs tests scripts/restore_drill.sh scripts/production_env.py scripts/check_host.py scripts/backup_host.sh Dockerfile docker-compose.yml .dockerignore alembic.ini .env.example
           sha256sum candidate.tar.gz > candidate.sha256
       - uses: actions/upload-artifact@v4
         with:

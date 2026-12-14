@@ -1,5 +1,15 @@
 # User acceptance evidence
 
+## Release review, 14 December 2026
+
+Automated scenarios passed on native services for registration, session reload, logout, profile and settings persistence, admin denial, CSV mapping with duplicate and empty rows, idempotent commit, unavailable inference, retry and cancellation. Original run 38ff9e9d-f90d-4dce-80d1-b6f0d502d55e produced retry 69ef6e04-4beb-4cfa-b565-ec446ff6e978. Admin disable and re-enable generated two management and two PATCH audit events. An old token remained invalid after re-enabling.
+
+Fixture journeys cover comparison and download UI. Repeat with approved real data after qualification. Human acceptance, live YouTube access and production hosting sign-off remain outstanding.
+
+## Historical notes
+
+The current review supersedes earlier counts, environment observations and procedures.
+
 ## Observed user journey · 13 December 2026
 
 Chrome registered an isolated creator, saved onboarding, restored a session and signed out. A malformed input and two equivalent forms of the same ID produced three submitted and zero valid. The UI explained missing authorization and removed the selected line. This result says nothing about the video's privacy.

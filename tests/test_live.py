@@ -91,6 +91,20 @@ class Services(unittest.TestCase):
                 self.assertEqual(content.headers["content-disposition"],"attachment; filename=creator-insights-"+report.json()["id"]+".csv")
                 rows=list(csv_module.DictReader(io.StringIO(content.content.decode("utf-8-sig"))))
                 self.assertEqual([row["label"] for row in rows],["positive","positive"])
+                self.assertEqual(client.get(prefix+"/reports/"+report.json()["id"],headers=headers).status_code,200)
+                review_path=prefix+"/admin/feedback"
+                self.assertEqual(client.get(review_path,headers=headers).status_code,403)
+                with engine().begin() as conn:
+                    DB(conn).query("UPDATE users SET role='admin' WHERE email=:e",e=email)
+                reviews=client.get(review_path,headers=headers)
+                self.assertEqual(reviews.status_code,200,reviews.text)
+                review=next(row for row in reviews.json()["items"] if row["prediction_id"]==pid)
+                decision=client.patch(review_path+"/"+str(review["id"]),headers=headers,json={"status":"accepted"})
+                self.assertEqual(decision.status_code,200,decision.text)
+                self.assertEqual(decision.json()["status"],"accepted")
+                self.assertEqual(client.delete(prefix+f"/predictions/{pid}/feedback",headers=headers).status_code,204)
+                with engine().connect() as conn:
+                    self.assertFalse(DB(conn).one("SELECT id FROM feedback WHERE prediction_id=:p",p=pid))
         finally:
             response=client.request("DELETE",prefix+"/me",headers=headers,json={"email":email})
             self.assertEqual(response.status_code,204,response.text)

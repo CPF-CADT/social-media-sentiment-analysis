@@ -15,11 +15,13 @@ OUT=${OUT:-backups}
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 FILE=$OUT/$DB-$STAMP.dump
 
-sql() { $PG_EXEC psql -X -U "$PGROLE" -d "$1" -v ON_ERROR_STOP=1 -At -c "$2"; }
+sql() { $PG_EXEC psql -X -U "$PGROLE" -d "$1" -v ON_ERROR_STOP=1 -At -c "$2" | tr -d '\r'; }
 counts() {
-  local table
+  local table count
   sql "$1" "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY 1" | while read -r table; do
-    printf '%s %s\n' "$table" "$(sql "$1" "SELECT count(*) FROM public.\"$table\"" </dev/null)"
+    count=$(sql "$1" "SELECT count(*) FROM public.\"$table\"" </dev/null) || return 1
+    [[ "$count" =~ ^[0-9]+$ ]] || return 1
+    printf '%s %s\n' "$table" "$count"
   done
 }
 
@@ -37,9 +39,11 @@ $PG_EXEC pg_restore -U "$PGROLE" -d "$COPY" --exit-on-error < "$FILE"
 seconds=$(($(date +%s) - start))
 
 version=$(sql "$DB" "SELECT version_num FROM alembic_version")
+[[ -n "$version" ]] || exit 1
 [ "$version" = "$(sql "$COPY" "SELECT version_num FROM alembic_version")" ] || { echo "FAIL: Alembic version differs"; exit 1; }
 source_counts=$(counts "$DB")
 copy_counts=$(counts "$COPY")
+[[ -n "$source_counts" ]] || exit 1
 [ "$source_counts" = "$copy_counts" ] || { echo "FAIL: row counts differ"; diff <(echo "$source_counts") <(echo "$copy_counts"); exit 1; }
 
 echo "PASS"

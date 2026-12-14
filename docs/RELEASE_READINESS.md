@@ -1,5 +1,21 @@
 # Release decision
 
+## FastText staging update
+
+**Private staging ready. Public activation remains blocked.** On 14 December 2026 the reproduced provisional-fasttext-repro-20261214-01 package was registered as aaad92fc-7ba6-4210-be9b-bf58383b4b2d and activated with an audited test-only reason. Health reported analysis_ready true, model_state provisional and verification unverified. Independent qualification remains mandatory for production. The research split result is 88.03% accuracy and 88.04% macro-F1.
+
+The native stack uses a dedicated PostgreSQL instance on loopback 56555, Redis 56395, API 8014, inference 8015 and UI 3015. YouTube is disabled. The application uses the real API transport and APP_ENV=test. Protect local credentials and keep this host private. The previous ZIP predates the provisional integration. No application rebuild or external deployment occurred.
+
+[Model setup](MODEL_INTEGRATION_GUIDE.md) · [Run evidence](ACCEPTANCE_MATRIX.md) · [Benchmark](INFERENCE_BENCHMARK.md)
+
+## Earlier release review before FastText activation
+
+**Proceed to isolated staging. Hold public scoring.** Native service and application checks passed with an intentionally unavailable model. Docker Compose parsed successfully. The engine pipe was missing, so container startup and recovery still require a Docker host. Verify TLS, client throttling, backup restore and service restart using the [hosting checklist](HOSTING_CHECKLIST.md). Require the [model gate](MODEL_INTEGRATION_GUIDE.md) and a successful real CSV acceptance run before enabling analysis. Keep YouTube disabled until independently authorized.
+
+## Historical notes
+
+The current review supersedes earlier counts, environment observations and procedures.
+
 ## Decision · 13 December 2026
 
 **Hold production.** Local API mode is usable for session, validation, CSV persistence and recovery review. On the isolated stack, PostgreSQL, Redis, dispatcher and all four queue subscriptions reported OK. The authenticated inference metadata request returned 503 ARTIFACT_MISSING. No model_versions row existed. The repository lacks models/registry/manifest.json and the trusted registry bundle. Only a Cardiff cache directory was found under output/hub. The adjacent legacy joblib lacks trusted deployment provenance and was left unopened.

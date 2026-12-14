@@ -1,4 +1,24 @@
-# Full-stack verification, 13 December 2026
+# Full-stack verification
+
+## Release review, 14 December 2026
+
+| Verification | Observed result |
+|---|---|
+| Python with CI_INTEGRATION=1, migrated PostgreSQL 16, Redis and RQ | 44 passed and 63 subtests passed. One Starlette TestClient deprecation warning |
+| Vitest | 36 passed across 8 files |
+| Chrome against native services | 2 session and CSV cases plus 1 isolated admin case passed |
+| Recorded API fixtures | 7 Chrome cases passed including accessibility checks |
+| Demo transport | 2 separate cases passed |
+| Static checks | Both TypeScript projects, selected Ruff fatal rules, schema mypy and contract regeneration passed |
+| Production | Vite API build passed, demo marker scan empty. Earlier forced mock build was rejected |
+| Advisory checks | Bun high threshold checked 298 packages. Neither runtime lock returned known findings in pip-audit. CPU torch version normalized for lookup. No image scan |
+| Compose | Configuration passed. Engine unavailable |
+
+The initial database launch raced recovery. The rerun waited for SQL readiness. Concurrent logins also produced HTTP 429 during the first admin attempt. Isolated execution passed before and after adding one bounded retry. Rate limits and success assertions remain enabled. The successful report and scoring checks use controlled outputs. They provide no accuracy evidence.
+
+## Historical notes
+
+The current review supersedes earlier counts, environment observations and procedures.
 
 ## API-mode rerun · 13 December 2026
 

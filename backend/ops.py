@@ -46,6 +46,8 @@ def health_state():
                 ml.check(model,info)
                 if checks["verification"]=="verified":
                     state="ready"
+                elif model.get("overridden") and ml.private_ready(model):
+                    state="provisional"
         except (HTTPException,ValueError,TypeError,AttributeError):
             if checks["inference"]!="ok":
                 checks["inference"]="unavailable"
@@ -54,7 +56,7 @@ def health_state():
     elif model:
         state="inference unconfigured"
     core=checks["database"]==checks["redis"]=="ok"
-    loaded=state=="ready"
+    loaded=state in ("ready","provisional")
     ready=core and loaded and workers["score"]==checks["reconciler"]=="ok"
     return dict(status="unavailable" if not core else "ok" if ready and all(
         v=="ok" for v in workers.values()) else "degraded",mode=mode,checks=checks,

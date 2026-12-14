@@ -1,5 +1,15 @@
 # Creator Insights integration audit
 
+## Release review, 14 December 2026
+
+The [matrix](ACCEPTANCE_MATRIX.md) maps 18 functional areas and 58 operations to their handlers and storage. Production uses the HTTP transport and generated contracts. Regeneration left no diff. No demo session or seed markers were found in the API build. The existing backend, SQL persistence, RQ and resident inference service remain the integration path.
+
+The highest-risk boundaries were tested separately. Unavailable inference preserves imported comments and produces an explicit failed run. Ownership and role checks protect data. A controlled scorer exercises the success path through real SQL and workers. Native health and backup checks passed. Open release gates are listed in [handover](FINAL_HANDOVER.md).
+
+## Historical notes
+
+The current review supersedes earlier counts, environment observations and procedures.
+
 ## Runtime traced on 13 December 2026
 
 ```mermaid

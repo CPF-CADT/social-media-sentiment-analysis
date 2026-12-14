@@ -1,0 +1,28 @@
+# Merge after docker-compose.yml on an approved Linux host only.
+services:
+  proxy:
+    image: caddy:2-alpine
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:9180:9180"
+    volumes: !override
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    environment:
+      DOMAIN: ${DOMAIN:?Set the approved domain}
+    networks:
+      default:
+        ipv4_address: 172.29.203.2
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:9180/metrics"]
+  api:
+    ports: !reset []
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --no-access-log --proxy-headers --forwarded-allow-ips=172.29.203.2
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.203.0/24
+volumes:
+  certificates:

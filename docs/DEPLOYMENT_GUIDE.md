@@ -1,5 +1,13 @@
 # Run Creator Insights
 
+## Release review, 14 December 2026
+
+Use the [hosting checklist](HOSTING_CHECKLIST.md) for the current startup sequence, production environment, admin creation, service checks, backup and rollback. On a clean local development host run `docker compose config -q`, then `docker compose up -d --build` and inspect `docker compose ps -a`. Open http://localhost:8080 and inspect /api/v1/health. Set production credentials before first initialization on a hosting installation. Follow the [versioned package guide](MODEL_INTEGRATION_GUIDE.md) for activation. The CLI was found on Windows but the engine pipe was missing.
+
+## Historical notes
+
+The current review supersedes earlier counts, environment observations and procedures.
+
 ## Compose workstation
 
 Requires Docker Compose 2.24+ with Linux containers, build network access and sufficient storage for the CPU inference image. The repository does not include weights. In a fresh checkout run

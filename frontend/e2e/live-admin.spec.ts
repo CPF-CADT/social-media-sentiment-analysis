@@ -14,7 +14,18 @@ test('isolated administrator can disable and restore a disposable account', asyn
   await page.goto('/#/login');
   await page.locator('#login-email').fill(email!);
   await page.getByLabel(/^Password/i).fill(password!);
-  await page.getByRole('button',{name:'Sign in'}).click();
+  const submit=page.getByRole('button',{name:'Sign in'});
+  const signIn=async () => {
+    const response=page.waitForResponse(r=>r.url().endsWith('/auth/login'));
+    await submit.click();
+    return response;
+  };
+  let session=await signIn();
+  if (session.status()===429) {
+    await expect(submit).toBeEnabled({timeout:70000});
+    session=await signIn();
+  }
+  expect(session.status()).toBe(200);
   await page.getByRole('link',{name:'Admin',exact:true}).first().click();
   for (const endpoint of ['runs','feedback','models','users']) {
     const res=page.waitForResponse(r=>r.url().includes('/api/v1/admin/'+endpoint));
@@ -30,7 +41,15 @@ test('isolated administrator can disable and restore a disposable account', asyn
     expect((await change).status()).toBe(200);
     expect((await request.get('/api/v1/me',{headers})).status()).toBe(401);
   }
-  const login=await request.post('/api/v1/auth/login',{data:credentials});
+  const authenticate=()=>request.post('/api/v1/auth/login',{data:credentials});
+  let login=await authenticate();
+  if (login.status()===429) {
+    const seconds=Number(login.headers()['retry-after']);
+    expect(seconds).toBeGreaterThan(0);
+    expect(seconds).toBeLessThanOrEqual(60);
+    await new Promise(resolve=>setTimeout(resolve,seconds*1000));
+    login=await authenticate();
+  }
   expect(login.status()).toBe(200);
   const remove=await request.delete('/api/v1/me',{headers:{Authorization:'Bearer '+(await login.json()).access_token},data:{email:target}});
   expect(remove.status()).toBe(204);

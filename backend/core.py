@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import logging
+import time
 from datetime import datetime, UTC, timedelta
 from uuid import uuid4
 from functools import lru_cache
@@ -27,9 +28,14 @@ prefix = "/api/v1"
 @asynccontextmanager
 async def lifespan(application):
     validate_environment()
+    # Uvicorn's default access records include signed report query strings.
+    access = logging.getLogger("uvicorn.access")
+    previously_disabled = access.disabled
+    access.disabled = True
     try:
         yield
     finally:
+        access.disabled = previously_disabled
         if engine.cache_info().currsize:
             engine().dispose()
         if redis.cache_info().currsize:
@@ -72,6 +78,7 @@ async def invalid(request,exc):
 
 @app.middleware("http")
 async def transport(request:Request,call_next):
+    started=time.monotonic()
     request.state.rid=uid()
     try:
         if int(request.headers.get("content-length","0"))>105_000_000:
@@ -93,7 +100,8 @@ async def transport(request:Request,call_next):
         del response.headers["Content-Security-Policy"]
     route=request.scope.get("route")
     logging.getLogger("uvicorn.error").info(dump(dict(request_id=request.state.rid,
-        method=request.method,route=getattr(route,"path",None),status=response.status_code)))
+        method=request.method,route=getattr(route,"path",None),status=response.status_code,
+        elapsed_ms=round((time.monotonic()-started)*1000,2))))
     return response
 
 @lru_cache

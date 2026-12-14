@@ -112,6 +112,10 @@ class Predictor:
 
 def load():
     root=select_root()
+    name=os.getenv("MODEL_VERSION","")
+    if name.startswith("provisional-fasttext-"):
+        from .fasttext_adapter import load_private
+        return load_private(root,name,os.getenv("TRUSTED_MANIFEST_SHA256"))
     manifest=verify(root,os.environ.get("TRUSTED_MANIFEST_SHA256"),os.getenv("MODEL_VERSION",""))
     # Adapter code is reviewed with the image, never imported from a package.
     adapters={"frozen-ensemble-v1":load_ensemble}

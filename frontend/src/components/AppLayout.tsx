@@ -373,6 +373,11 @@ export function AppLayout() {
         id="main-content"
         className="flex-1 lg:pl-[258px] pb-20 lg:pb-10"
       >
+        {health?.model_version?.startsWith('provisional-fasttext-') && (
+          <div role="status" className="bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950">
+            Provisional FastText · Private test only · Accuracy unverified · {health.model_version}
+          </div>
+        )}
         {(isDemoMode || isBackendDemo) && (
           <div
             role="status"

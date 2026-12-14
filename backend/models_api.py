@@ -42,9 +42,25 @@ def remote(path="/v1/model",texts=None,cache=False,*,probe=False):
 def active(db):
     return db.one("SELECT * FROM model_versions WHERE status='active'")
 
+def provisional(model):
+    return bool(model and model["version"].startswith("provisional-fasttext-"))
+
+def private_ready(model):
+    from urllib.parse import urlsplit
+    if not provisional(model) or not override_allowed():
+        return False
+    info=json.loads(model["manifest"])
+    return (env("YOUTUBE_APPROVED","")=="false" and env("MODEL_VERSION","")==model["version"]
+            and info.get("architecture")=="fasttext-svm-v1"
+            and len(env("TRUSTED_MANIFEST_SHA256",""))==64
+            and info.get("manifest_sha256")==env("TRUSTED_MANIFEST_SHA256","")
+            and all(urlsplit(env(k,"")).hostname=="127.0.0.1" for k in
+                    ("ORIGIN","DATABASE_URL","REDIS_URL","INFERENCE_URL")))
+
 def available(db):
     model=active(db)
-    if not model or not describe(db,model)["target_verified"]:
+    if not model or not (describe(db,model)["target_verified"] or
+                         (model.get("overridden") and private_ready(model))):
         fail(503,"MODEL_UNAVAILABLE")
     check(model)
     return model["version"]
@@ -101,7 +117,7 @@ def describe(db,model):
     rows=db.query("SELECT * FROM model_evaluations WHERE model_id=:m ORDER BY evaluated_at DESC",m=model["id"]) if model else []
     row=next((r for r in rows if json.loads(r["metrics"])["label_source"]=="human_adjudicated"),rows[0] if rows else None)
     metrics=json.loads(row["metrics"]) if row else None
-    verified=bool(row and gate(metrics,json.loads(row["provenance"])) and not model["overridden"])
+    verified=bool(row and gate(metrics,json.loads(row["provenance"])) and not model["overridden"] and not provisional(model))
     return dict(id=model["id"] if model else None,status=model["status"] if model else None,
         name=manifest.get("name","Frozen ensemble") if model else None,version=manifest.get("version"),
         training_date=manifest.get("training_date"),activated_at=model["activated_at"] if model else None,
@@ -126,6 +142,8 @@ def activate(id:str,body:s.Activate,db:Db,user:Admin)->s.Activation:
         fail(404)
     verified=describe(db,model|{"overridden":False})["target_verified"]
     allowed=override_allowed()
+    if provisional(model) and not private_ready(model):
+        fail(409,"MODEL_GATE_FAILED")
     if not verified and (not allowed or len((body.override_reason or "").strip())<20):
         fail(409,"MODEL_GATE_FAILED",override_allowed=allowed,gate_message="Independent evaluation gate not met")
     check(model)
