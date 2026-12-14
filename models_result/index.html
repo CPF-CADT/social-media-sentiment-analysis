@@ -10,16 +10,16 @@
   <div class="page">
     <header class="topbar">
       <div>
-        <p class="eyebrow">Frozen-embedding sentiment models</p>
-        <h1>Lightweight Frozen-Embedding MLP Evaluation</h1>
+        <p class="eyebrow">Sentiment model results</p>
+        <h1>Notebook Model Comparison</h1>
         <p class="subtitle" id="status-text">Loading model summaries…</p>
       </div>
       <div class="topbar-actions">
         <label class="btn btn-secondary" for="folder-input">
-          Load MLP summary
+          Load summary folder
           <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
         </label>
-        <button id="reload-btn" class="btn btn-primary" type="button">Reload MLP Summary</button>
+        <button id="reload-btn" class="btn btn-primary" type="button">Reload Results</button>
       </div>
     </header>
 
@@ -31,7 +31,7 @@
       <div class="panel-header">
         <div>
           <h2>Model Metrics</h2>
-          <p class="panel-desc">Compare held-out results from the Word2Vec and FastText MLP notebooks.</p>
+          <p class="panel-desc">Compare held-out results from all model notebooks.</p>
         </div>
         <span class="badge-muted" id="row-count-badge">0 models</span>
       </div>

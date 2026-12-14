@@ -20,10 +20,11 @@ const CLASSIFIER_LABELS = {
 };
 
 function detectEmbedding(raw) {
-  if (raw.feature_extractor && EMBEDDING_LABELS[raw.feature_extractor]) {
-    return raw.feature_extractor;
-  }
-  const s = raw.model_name.toLowerCase();
+  const feature = String(raw.feature_extractor || "").toLowerCase();
+  if (feature.includes("tfidf")) return "tfidf";
+  if (feature.includes("word2vec")) return "word2vec";
+  if (feature.includes("fasttext")) return "fasttext";
+  const s = String(raw.model_name || "").toLowerCase();
   if (s.startsWith("tfidf")) return "tfidf";
   if (s.startsWith("word2vec")) return "word2vec";
   if (s.startsWith("fasttext")) return "fasttext";
@@ -31,16 +32,17 @@ function detectEmbedding(raw) {
 }
 
 function normalizeSummary(raw) {
+  const modelName = String(raw.model_name || "Unknown model");
   const trainAcc = Number(raw.train?.accuracy ?? 0);
   const valAcc = Number(raw.validation?.accuracy ?? 0);
   const testAcc = Number(raw.test?.accuracy ?? 0);
   return {
-    model_name: raw.model_name,
+    model_name: modelName,
     dataset: raw.dataset || "-",
     random_state: raw.random_state ?? "-",
     split_sizes: raw.split_sizes || {},
     embedding: detectEmbedding(raw),
-    classifier: "mlp",
+    classifier: /(^|_)svm($|_)/i.test(modelName) ? "svm" : /(^|_)mlp($|_)/i.test(modelName) ? "mlp" : "logistic",
     train_acc: trainAcc,
     train_f1: Number(raw.train?.macro_f1 ?? 0),
     val_acc: valAcc,
@@ -74,9 +76,9 @@ function showBanner(msg) {
 function setModels(rawSummaries, sourceLabel) {
   state.models = rawSummaries
     .map(normalizeSummary)
-    .filter((m) => ["word2vec_mlp_frozen", "fasttext_mlp_frozen"].includes(m.model_name));
+    .filter((m) => m.model_name !== "Unknown model");
   if (!state.models.length) {
-    showBanner("No frozen-embedding MLP summaries found.");
+    showBanner("No readable model summaries found.");
     document.getElementById("status-text").textContent = "0 models loaded";
     renderAll();
     return;
@@ -93,21 +95,25 @@ function setModels(rawSummaries, sourceLabel) {
 
 async function loadFromManifest() {
   try {
-    const paths = [
-      "../models/word2vec_mlp_frozen/word2vec_mlp_frozen_summary.json",
-      "../models/fasttext_mlp_frozen/fasttext_mlp_frozen_summary.json",
-    ];
-    const results = await Promise.allSettled(paths.map(async (path) => {
-      const res = await fetch(path, { cache: "no-store" });
+    const manifestRes = await fetch("../models/manifest.json", { cache: "no-store" });
+    if (!manifestRes.ok) throw new Error(`HTTP ${manifestRes.status}: models/manifest.json`);
+    const manifest = await manifestRes.json();
+    const paths = Array.isArray(manifest) ? manifest : manifest.summaries;
+    if (!Array.isArray(paths) || !paths.length) throw new Error("The model manifest contains no summary paths");
+    const results = await Promise.allSettled(paths.map(async (entry) => {
+      const path = typeof entry === "string" ? entry : entry.path;
+      if (!path) throw new Error("Invalid summary path in model manifest");
+      const res = await fetch(`../${path.replace(/^\.\//, "")}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${path}`);
       return res.json();
     }));
     const summaries = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
     if (!summaries.length) throw new Error("No frozen-embedding MLP summaries found");
-    setModels(summaries, "frozen MLP notebook outputs");
+    const failed = results.length - summaries.length;
+    setModels(summaries, `notebook outputs${failed ? `; ${failed} unreadable` : ""}`);
   } catch (err) {
     showBanner(
-      "Could not load an MLP summary. Run either frozen-embedding MLP notebook, then serve the project with `python3 -m http.server 8000`."
+      "Could not load model summaries. Run `python3 scripts/build_models_manifest.py` after the notebooks save their outputs, then serve the project with `python3 -m http.server 8000`."
     );
     document.getElementById("status-text").textContent = "Waiting for the MLP summary…";
     renderAll();
@@ -115,9 +121,9 @@ async function loadFromManifest() {
 }
 
 async function loadFromFolderFiles(fileList) {
-  const files = Array.from(fileList).filter((f) => ["word2vec_mlp_frozen_summary.json", "fasttext_mlp_frozen_summary.json"].includes(f.name));
+  const files = Array.from(fileList).filter((f) => f.name.endsWith("_summary.json"));
   if (!files.length) {
-    showBanner("Select a folder containing a frozen-embedding MLP summary JSON file.");
+    showBanner("Select a folder containing model summary JSON files.");
     return;
   }
   const summaries = await Promise.all(
@@ -127,7 +133,13 @@ async function loadFromFolderFiles(fileList) {
 }
 
 function getFilteredSortedModels() {
-  return [...state.models].sort((a, b) => b.test_acc - a.test_acc);
+  const direction = state.sortDir === "asc" ? 1 : -1;
+  return [...state.models].sort((a, b) => {
+    const left = a[state.sortKey];
+    const right = b[state.sortKey];
+    if (typeof left === "string") return left.localeCompare(right) * direction;
+    return ((Number(left) || 0) - (Number(right) || 0)) * direction;
+  });
 }
 
 function renderKpis(models) {
