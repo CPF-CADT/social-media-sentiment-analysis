@@ -30,3 +30,11 @@ Validation accuracy, macro precision, macro recall, and macro F1 are reported. V
 - SVM training has no neural-network epochs or training batch size. BGE's `batch_size` only controls embedding generation.
 - BGE-base takes longer and uses more memory than BGE-small. Its embeddings use a separate cache.
 - Current notebook outputs are cleared. Run the notebooks to produce updated charts and metrics.
+
+
+## Lightweight frozen Word2Vec MLP model
+
+Run [word2vec_mlp.ipynb](word2vec_mlp.ipynb) to train the Lightweight Word2Vec-Based Multilayer Perceptron (MLP) for sentiment classification. It uses frozen Word2Vec embeddings, one 64-neuron hidden layer, Adam at 0.001, and a maximum of 30 epochs. The notebook exports the trained model, summary, and test predictions.
+
+
+Run [fasttext_mlp_frozen.ipynb](fasttext_mlp_frozen.ipynb) for the same lightweight frozen-embedding MLP using FastText vectors. It saves artifacts under `models/fasttext_mlp_frozen/`.

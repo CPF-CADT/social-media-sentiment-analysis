@@ -472,3 +472,5 @@ td {
   font-size: 11px;
   color: #dbeafe;
 }
+
+.tag-mlp { color: #93c5fd; border-color: rgba(147, 197, 253, 0.35); }

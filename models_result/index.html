@@ -10,16 +10,16 @@
   <div class="page">
     <header class="topbar">
       <div>
-        <p class="eyebrow">models/*/*_summary.json</p>
-        <h1>Sentiment Model Comparison</h1>
+        <p class="eyebrow">Frozen-embedding sentiment models</p>
+        <h1>Lightweight Frozen-Embedding MLP Evaluation</h1>
         <p class="subtitle" id="status-text">Loading model summaries…</p>
       </div>
       <div class="topbar-actions">
         <label class="btn btn-secondary" for="folder-input">
-          Load <code>models/</code> folder
+          Load MLP summary
           <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
         </label>
-        <button id="reload-btn" class="btn btn-primary" type="button">Reload Manifest</button>
+        <button id="reload-btn" class="btn btn-primary" type="button">Reload MLP Summary</button>
       </div>
     </header>
 
@@ -27,34 +27,11 @@
 
     <section class="kpi-grid" id="kpi-grid" aria-label="Key performance highlights"></section>
 
-    <section class="panel controls-panel">
-      <div class="control-group">
-        <span class="control-label">Feature Extractor</span>
-        <div class="pill-group" id="embedding-filters">
-          <button class="pill active" data-filter="all" type="button">All</button>
-          <button class="pill" data-filter="tfidf" type="button">TF-IDF</button>
-          <button class="pill" data-filter="word2vec" type="button">Word2Vec</button>
-          <button class="pill" data-filter="fasttext" type="button">FastText</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <span class="control-label">Classifier</span>
-        <div class="pill-group" id="classifier-filters">
-          <button class="pill active" data-filter="all" type="button">All</button>
-          <button class="pill" data-filter="logistic" type="button">Logistic Regression</button>
-          <button class="pill" data-filter="svm" type="button">Linear SVM</button>
-          <button class="pill" data-filter="cnn_bilstm" type="button">CNN + Bi-LSTM</button>
-        </div>
-      </div>
-
-    </section>
-
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2>Comparison Table</h2>
-          <p class="panel-desc">Click column headers to sort. Click any row to inspect its confusion matrix and per-class report.</p>
+          <h2>Model Metrics</h2>
+          <p class="panel-desc">Compare held-out results from the Word2Vec and FastText MLP notebooks.</p>
         </div>
         <span class="badge-muted" id="row-count-badge">0 models</span>
       </div>
@@ -82,18 +59,8 @@
     <section class="panel">
       <div class="panel-header">
         <div>
-          <h2>Feature Extractor × Classifier Matrix</h2>
-          <p class="panel-desc">Side-by-side Test Accuracy &amp; Macro F1 across feature extractors and classifiers.</p>
-        </div>
-      </div>
-      <div id="matrix-grid" class="matrix-wrap"></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <div>
-          <h2>Train vs Validation vs Test Accuracy</h2>
-          <p class="panel-desc">Compare accuracy across splits; a smaller absolute train–test gap means closer train and test performance.</p>
+          <h2>Accuracy by Data Split</h2>
+          <p class="panel-desc">Train, validation, and held-out test accuracy for this model.</p>
         </div>
       </div>
       <div id="chart-container" class="chart-wrap"></div>

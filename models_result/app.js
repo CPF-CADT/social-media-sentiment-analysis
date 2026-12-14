@@ -1,7 +1,5 @@
 const state = {
   models: [],
-  embeddingFilter: "all",
-  classifierFilter: "all",
   sortKey: "test_acc",
   sortDir: "desc",
   selectedModel: "",
@@ -17,7 +15,7 @@ const EMBEDDING_LABELS = {
 const CLASSIFIER_LABELS = {
   logistic: "Logistic Regression",
   svm: "Linear SVM",
-  cnn_bilstm: "CNN + Bi-LSTM",
+  mlp: "MLP",
   other: "Other",
 };
 
@@ -32,14 +30,6 @@ function detectEmbedding(raw) {
   return "other";
 }
 
-function detectClassifier(name) {
-  const s = name.toLowerCase();
-  if (s.includes("logistic")) return "logistic";
-  if (s.includes("svm")) return "svm";
-  if (s.includes("cnn_bilstm")) return "cnn_bilstm";
-  return "other";
-}
-
 function normalizeSummary(raw) {
   const trainAcc = Number(raw.train?.accuracy ?? 0);
   const valAcc = Number(raw.validation?.accuracy ?? 0);
@@ -50,7 +40,7 @@ function normalizeSummary(raw) {
     random_state: raw.random_state ?? "-",
     split_sizes: raw.split_sizes || {},
     embedding: detectEmbedding(raw),
-    classifier: detectClassifier(raw.model_name),
+    classifier: "mlp",
     train_acc: trainAcc,
     train_f1: Number(raw.train?.macro_f1 ?? 0),
     val_acc: valAcc,
@@ -84,10 +74,9 @@ function showBanner(msg) {
 function setModels(rawSummaries, sourceLabel) {
   state.models = rawSummaries
     .map(normalizeSummary)
-    .filter((m) => ["tfidf", "word2vec", "fasttext"].includes(m.embedding)
-      && ["logistic", "svm", "cnn_bilstm"].includes(m.classifier));
+    .filter((m) => ["word2vec_mlp_frozen", "fasttext_mlp_frozen"].includes(m.model_name));
   if (!state.models.length) {
-    showBanner("No *_summary.json files found.");
+    showBanner("No frozen-embedding MLP summaries found.");
     document.getElementById("status-text").textContent = "0 models loaded";
     renderAll();
     return;
@@ -98,38 +87,37 @@ function setModels(rawSummaries, sourceLabel) {
     state.selectedModel = sortedByTest[0].model_name;
   }
   document.getElementById("status-text").textContent =
-    `Loaded ${state.models.length} models (${sourceLabel})`;
+    `Loaded ${state.models.length} model${state.models.length === 1 ? "" : "s"} (${sourceLabel})`;
   renderAll();
 }
 
 async function loadFromManifest() {
   try {
-    const res = await fetch("../models/manifest.json", { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const manifest = await res.json();
-    const paths = manifest.summaries || [];
-    const summaries = await Promise.all(
-      paths.map(async (relPath) => {
-        const r = await fetch(`../${relPath}`, { cache: "no-store" });
-        if (!r.ok) throw new Error(`Failed to fetch ${relPath}`);
-        return r.json();
-      })
-    );
-    setModels(summaries, "via models/manifest.json");
+    const paths = [
+      "../models/word2vec_mlp_frozen/word2vec_mlp_frozen_summary.json",
+      "../models/fasttext_mlp_frozen/fasttext_mlp_frozen_summary.json",
+    ];
+    const results = await Promise.allSettled(paths.map(async (path) => {
+      const res = await fetch(path, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${path}`);
+      return res.json();
+    }));
+    const summaries = results.filter((r) => r.status === "fulfilled").map((r) => r.value);
+    if (!summaries.length) throw new Error("No frozen-embedding MLP summaries found");
+    setModels(summaries, "frozen MLP notebook outputs");
   } catch (err) {
     showBanner(
-      "Could not auto-fetch ../models/manifest.json (common when opening via file://). " +
-      "Click 'Load models/ folder' above, or run `python3 -m http.server 8000` in the repo root and open http://localhost:8000/dashboard/."
+      "Could not load an MLP summary. Run either frozen-embedding MLP notebook, then serve the project with `python3 -m http.server 8000`."
     );
-    document.getElementById("status-text").textContent = "Waiting for models/ folder…";
+    document.getElementById("status-text").textContent = "Waiting for the MLP summary…";
     renderAll();
   }
 }
 
 async function loadFromFolderFiles(fileList) {
-  const files = Array.from(fileList).filter((f) => f.name.endsWith("_summary.json"));
+  const files = Array.from(fileList).filter((f) => ["word2vec_mlp_frozen_summary.json", "fasttext_mlp_frozen_summary.json"].includes(f.name));
   if (!files.length) {
-    showBanner("No *_summary.json files found in the selected folder.");
+    showBanner("Select a folder containing a frozen-embedding MLP summary JSON file.");
     return;
   }
   const summaries = await Promise.all(
@@ -139,19 +127,7 @@ async function loadFromFolderFiles(fileList) {
 }
 
 function getFilteredSortedModels() {
-  const filtered = state.models.filter((m) => {
-    const embOk = state.embeddingFilter === "all" || m.embedding === state.embeddingFilter;
-    const clsOk = state.classifierFilter === "all" || m.classifier === state.classifierFilter;
-    return embOk && clsOk;
-  });
-
-  const dir = state.sortDir === "asc" ? 1 : -1;
-  return filtered.sort((a, b) => {
-    const va = a[state.sortKey];
-    const vb = b[state.sortKey];
-    if (typeof va === "string") return va.localeCompare(vb) * dir;
-    return (va - vb) * dir;
-  });
+  return [...state.models].sort((a, b) => b.test_acc - a.test_acc);
 }
 
 function renderKpis(models) {
@@ -257,48 +233,6 @@ function renderTable(models) {
         </tr>`;
     })
     .join("");
-}
-
-function renderMatrix() {
-  const wrap = document.getElementById("matrix-grid");
-  if (!state.models.length) {
-    wrap.innerHTML = "";
-    return;
-  }
-  const embeddings = ["tfidf", "word2vec", "fasttext"];
-  const classifiers = ["logistic", "svm", "cnn_bilstm"];
-  const maxTest = Math.max(...state.models.map((m) => m.test_acc));
-
-  const rows = embeddings
-    .map((emb) => {
-      const cells = classifiers
-        .map((cls) => {
-          const m = state.models.find((x) => x.embedding === emb && x.classifier === cls);
-          if (!m) return `<td><span style="color:var(--muted);">—</span></td>`;
-          const bestCls = m.test_acc === maxTest ? "matrix-cell-best" : "";
-          return `
-            <td class="${bestCls}" style="cursor:pointer;" data-inspect="${m.model_name}">
-              <div class="matrix-main">${pct(m.test_acc)}</div>
-              <div class="matrix-sub">F1 ${pct(m.macro_f1)} · Abs gap ${pct(m.abs_gap)}</div>
-            </td>`;
-        })
-        .join("");
-      return `<tr><th style="text-align:left;">${EMBEDDING_LABELS[emb]}</th>${cells}</tr>`;
-    })
-    .join("");
-
-  wrap.innerHTML = `
-    <table class="matrix-table">
-      <thead>
-        <tr>
-          <th>Feature Extractor</th>
-          <th>Logistic Regression</th>
-          <th>Linear SVM</th>
-          <th>CNN + Bi-LSTM</th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>`;
 }
 
 function renderChart(models) {
@@ -475,30 +409,11 @@ function renderAll() {
   renderKpis(models);
   updateSortHeaders();
   renderTable(models);
-  renderMatrix();
   renderChart(models);
   renderDetails();
 }
 
 // Event listeners
-document.getElementById("embedding-filters").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-filter]");
-  if (!btn) return;
-  state.embeddingFilter = btn.dataset.filter;
-  document.querySelectorAll("#embedding-filters .pill").forEach((b) => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderAll();
-});
-
-document.getElementById("classifier-filters").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-filter]");
-  if (!btn) return;
-  state.classifierFilter = btn.dataset.filter;
-  document.querySelectorAll("#classifier-filters .pill").forEach((b) => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderAll();
-});
-
 document.querySelectorAll("#comparison-table thead th[data-sort]").forEach((th) => {
   th.addEventListener("click", () => {
     const key = th.dataset.sort;
