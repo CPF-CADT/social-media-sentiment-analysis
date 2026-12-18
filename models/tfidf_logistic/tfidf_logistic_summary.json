@@ -1,0 +1,83 @@
+{
+  "model_name": "tfidf_logistic",
+  "feature_extractor": "tfidf",
+  "dataset": "comments_fasttext.csv",
+  "random_state": 42,
+  "split_sizes": {
+    "train": 19417,
+    "validation": 4161,
+    "test": 4161
+  },
+  "train": {
+    "accuracy": 0.9163619508677963,
+    "macro_f1": 0.9166567724705833
+  },
+  "validation": {
+    "accuracy": 0.8550829127613554,
+    "macro_f1": 0.8552849955050236
+  },
+  "test": {
+    "accuracy": 0.8543619322278299,
+    "margin_95": 0.010718045892760984,
+    "macro_f1": 0.8549523442960143,
+    "negative_recall": 0.8533429187634796,
+    "classification_report": {
+      "Negative": {
+        "precision": 0.8576589595375722,
+        "recall": 0.8533429187634796,
+        "f1-score": 0.8554954954954955,
+        "support": 1391.0
+      },
+      "Neutral": {
+        "precision": 0.8055555555555556,
+        "recall": 0.8812720848056537,
+        "f1-score": 0.8417144785690179,
+        "support": 1415.0
+      },
+      "Positive": {
+        "precision": 0.9121236777868186,
+        "recall": 0.8273062730627306,
+        "f1-score": 0.8676470588235294,
+        "support": 1355.0
+      },
+      "accuracy": 0.8543619322278299,
+      "macro avg": {
+        "precision": 0.8584460642933154,
+        "recall": 0.853973758877288,
+        "f1-score": 0.8549523442960143,
+        "support": 4161.0
+      },
+      "weighted avg": {
+        "precision": 0.8576765939026708,
+        "recall": 0.8543619322278299,
+        "f1-score": 0.8547661586434215,
+        "support": 4161.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "matrix": [
+        [
+          1187,
+          148,
+          56
+        ],
+        [
+          116,
+          1247,
+          52
+        ],
+        [
+          81,
+          153,
+          1121
+        ]
+      ]
+    }
+  },
+  "saved_model_path": "models/tfidf_logistic/tfidf_logistic.joblib"
+}

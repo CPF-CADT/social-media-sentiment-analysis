@@ -1,0 +1,11 @@
+{
+  "summaries": [
+    "models/fasttext_logistic/fasttext_logistic_summary.json",
+    "models/fasttext_svm/fasttext_svm_summary.json",
+    "models/tfidf_logistic/tfidf_logistic_summary.json",
+    "models/tfidf_svm/tfidf_svm_summary.json",
+    "models/word2vec_cnn_bilstm/word2vec_cnn_bilstm_summary.json",
+    "models/word2vec_logistic/word2vec_logistic_summary.json",
+    "models/word2vec_svm/word2vec_svm_summary.json"
+  ]
+}

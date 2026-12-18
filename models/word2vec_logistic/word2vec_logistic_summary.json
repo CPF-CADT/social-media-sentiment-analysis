@@ -1,0 +1,83 @@
+{
+  "model_name": "word2vec_logistic",
+  "feature_extractor": "word2vec",
+  "dataset": "comments_fasttext.csv",
+  "random_state": 42,
+  "split_sizes": {
+    "train": 19417,
+    "validation": 4161,
+    "test": 4161
+  },
+  "train": {
+    "accuracy": 0.8691352938146985,
+    "macro_f1": 0.8693324652221844
+  },
+  "validation": {
+    "accuracy": 0.851718336938236,
+    "macro_f1": 0.8516207597074857
+  },
+  "test": {
+    "accuracy": 0.8526796443162701,
+    "margin_95": 0.01076915283566133,
+    "macro_f1": 0.85274857498991,
+    "negative_recall": 0.8785046728971962,
+    "classification_report": {
+      "Negative": {
+        "precision": 0.8387096774193549,
+        "recall": 0.8785046728971962,
+        "f1-score": 0.8581460674157303,
+        "support": 1391.0
+      },
+      "Neutral": {
+        "precision": 0.8515797207935342,
+        "recall": 0.8190812720848056,
+        "f1-score": 0.8350144092219021,
+        "support": 1415.0
+      },
+      "Positive": {
+        "precision": 0.8689501116902457,
+        "recall": 0.8612546125461255,
+        "f1-score": 0.8650852483320979,
+        "support": 1355.0
+      },
+      "accuracy": 0.8526796443162701,
+      "macro avg": {
+        "precision": 0.8530798366343783,
+        "recall": 0.8529468525093757,
+        "f1-score": 0.85274857498991,
+        "support": 4161.0
+      },
+      "weighted avg": {
+        "precision": 0.8529338782873002,
+        "recall": 0.8526796443162701,
+        "f1-score": 0.8525395530675955,
+        "support": 4161.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "matrix": [
+        [
+          1222,
+          101,
+          68
+        ],
+        [
+          148,
+          1159,
+          108
+        ],
+        [
+          87,
+          101,
+          1167
+        ]
+      ]
+    }
+  },
+  "saved_model_path": "models/word2vec_logistic/word2vec_logistic.joblib"
+}

@@ -1,0 +1,83 @@
+{
+  "model_name": "word2vec_svm",
+  "feature_extractor": "word2vec",
+  "dataset": "comments_fasttext.csv",
+  "random_state": 42,
+  "split_sizes": {
+    "train": 19417,
+    "validation": 4161,
+    "test": 4161
+  },
+  "train": {
+    "accuracy": 0.8669722408199001,
+    "macro_f1": 0.8671671221368066
+  },
+  "validation": {
+    "accuracy": 0.851718336938236,
+    "macro_f1": 0.8516288045086715
+  },
+  "test": {
+    "accuracy": 0.8531602980052871,
+    "margin_95": 0.010754600425305131,
+    "macro_f1": 0.8532030657356217,
+    "negative_recall": 0.8900071890726097,
+    "classification_report": {
+      "Negative": {
+        "precision": 0.8347943358057991,
+        "recall": 0.8900071890726097,
+        "f1-score": 0.8615170494084899,
+        "support": 1391.0
+      },
+      "Neutral": {
+        "precision": 0.8496350364963504,
+        "recall": 0.8226148409893993,
+        "f1-score": 0.8359066427289048,
+        "support": 1415.0
+      },
+      "Positive": {
+        "precision": 0.8776758409785933,
+        "recall": 0.8472324723247232,
+        "f1-score": 0.8621855050694706,
+        "support": 1355.0
+      },
+      "accuracy": 0.8531602980052871,
+      "macro avg": {
+        "precision": 0.8540350710935809,
+        "recall": 0.8532848341289108,
+        "f1-score": 0.8532030657356217,
+        "support": 4161.0
+      },
+      "weighted avg": {
+        "precision": 0.8538051579606336,
+        "recall": 0.8531602980052871,
+        "f1-score": 0.8530255886944826,
+        "support": 4161.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "matrix": [
+        [
+          1238,
+          92,
+          61
+        ],
+        [
+          152,
+          1164,
+          99
+        ],
+        [
+          93,
+          114,
+          1148
+        ]
+      ]
+    }
+  },
+  "saved_model_path": "models/word2vec_svm/word2vec_svm.joblib"
+}

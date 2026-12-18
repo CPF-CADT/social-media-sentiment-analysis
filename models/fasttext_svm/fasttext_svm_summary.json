@@ -1,0 +1,83 @@
+{
+  "model_name": "fasttext_svm",
+  "feature_extractor": "fasttext",
+  "dataset": "comments_fasttext.csv",
+  "random_state": 42,
+  "split_sizes": {
+    "train": 19417,
+    "validation": 4161,
+    "test": 4161
+  },
+  "train": {
+    "accuracy": 0.900963073595303,
+    "macro_f1": 0.9011437185723032
+  },
+  "validation": {
+    "accuracy": 0.8877673636145157,
+    "macro_f1": 0.8877881359767043
+  },
+  "test": {
+    "accuracy": 0.8803172314347513,
+    "margin_95": 0.009862627448781408,
+    "macro_f1": 0.8803872340270774,
+    "negative_recall": 0.9216391085549964,
+    "classification_report": {
+      "Negative": {
+        "precision": 0.8495692511597084,
+        "recall": 0.9216391085549964,
+        "f1-score": 0.8841379310344828,
+        "support": 1391.0
+      },
+      "Neutral": {
+        "precision": 0.8873873873873874,
+        "recall": 0.8353356890459364,
+        "f1-score": 0.8605751729159082,
+        "support": 1415.0
+      },
+      "Positive": {
+        "precision": 0.9083333333333333,
+        "recall": 0.8848708487084871,
+        "f1-score": 0.8964485981308411,
+        "support": 1355.0
+      },
+      "accuracy": 0.8803172314347513,
+      "macro avg": {
+        "precision": 0.881763323960143,
+        "recall": 0.8806152154364734,
+        "f1-score": 0.8803872340270774,
+        "support": 4161.0
+      },
+      "weighted avg": {
+        "precision": 0.881565885167742,
+        "recall": 0.8803172314347513,
+        "f1-score": 0.8801340019736277,
+        "support": 4161.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Negative",
+        "Neutral",
+        "Positive"
+      ],
+      "matrix": [
+        [
+          1282,
+          63,
+          46
+        ],
+        [
+          158,
+          1182,
+          75
+        ],
+        [
+          69,
+          87,
+          1199
+        ]
+      ]
+    }
+  },
+  "saved_model_path": "models/fasttext_svm/fasttext_svm.joblib"
+}

@@ -41,7 +41,7 @@ keys.txt
 *.tmp
 output/
 results/
-models/
+# models/
 checkpoints/
 
 # Build and cache
