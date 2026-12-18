@@ -9,3 +9,6 @@ httpx[socks]>=0.28,<1
 youtube-comment-downloader>=0.1.76
 contractions
 sentence-transformers
+pandas
+scikit-learn
+joblib
