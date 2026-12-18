@@ -6,5 +6,6 @@ textblob>=0.18,<1
 groq>=0.20,<1
 google-genai>=1.0,<2
 httpx[socks]>=0.28,<1
+youtube-comment-downloader>=0.1.76
 contractions
 sentence-transformers
