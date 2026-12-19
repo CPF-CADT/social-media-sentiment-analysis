@@ -438,6 +438,31 @@ td {
   flex-wrap: wrap;
 }
 
+.model-details {
+  display: grid;
+  gap: 24px;
+}
+
+.model-detail {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  scroll-margin-top: 20px;
+}
+
+.model-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.model-detail-header h3 {
+  margin: 0 0 6px;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: 360px 1fr;

@@ -10,16 +10,16 @@ Engagement metrics do not show what people actually think, and reading comments 
  
 1. **Collect:** comments from Facebook, TikTok, Instagram, and YouTube through permitted APIs or other authorized methods.
 2. **Clean:** remove noise, duplicates, and conflicting labels.
-3. **Baseline Dataset:** `data/comments_fasttext.csv` (`27,739` labeled comments).
-4. **Feature Extraction & Training:** compare 4 feature extractors (`TF-IDF`, `Word2Vec`, `FastText`, `GloVe`) × 3 classifiers (`Logistic Regression`, `Linear SVM`, `Naive Bayes`) using a 70/15/15 stratified split (`notebooks/tfidf_logistic_svm_nb.ipynb`, `word2vec_logistic_svm_nb.ipynb`, `fasttext_logistic_svm_nb.ipynb`, `glove_logistic_svm_nb.ipynb`).
+3. **Baseline Dataset:** `data/comments_clean.csv` (`27,739` labeled comments).
+4. **Feature Extraction & Training:** train TF-IDF, Word2Vec, and FastText models from `data/comments_clean.csv`. All three classifier notebooks use an 80/10/10 stratified split and mini-batch gradient descent with validation-based early stopping for Logistic Regression and a linear SVM.
 5. **Compare:** review accuracy, F1, and confusion matrices in the dashboard (`dashboard/`).
  
 ## Project Structure
  
 | Folder | Contents |
 |---|---|
-| `data/` | Raw, cleaned, and relabeled comments |
-| `annotation/` | Relabeling notebooks |
+| `data/` | Raw and cleaned comments |
+| `annotation/` | Optional labeling experiments |
 | `notebooks/` | Cleaning, EDA, and model training |
 | `models/` | Trained models and evaluation results |
 | `scripts/` | Helper scripts |

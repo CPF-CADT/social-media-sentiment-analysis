@@ -46,6 +46,8 @@
               <th data-sort="test_acc" class="num sorted-desc">Test Acc (±95% CI)</th>
               <th data-sort="abs_gap" class="num">Absolute Train–Test Gap</th>
               <th data-sort="macro_f1" class="num">Test Macro F1</th>
+              <th data-sort="macro_precision" class="num">Test Macro Precision</th>
+              <th data-sort="macro_recall" class="num">Test Macro Recall</th>
               <th data-sort="neg_recall" class="num">Negative Recall</th>
               <th>Per-Class F1 (Neg / Neu / Pos)</th>
               <th class="num">Details</th>
@@ -60,7 +62,7 @@
       <div class="panel-header">
         <div>
           <h2>Accuracy by Data Split</h2>
-          <p class="panel-desc">Train, validation, and held-out test accuracy for this model.</p>
+          <p class="panel-desc">Train, validation, and held-out test accuracy for all models.</p>
         </div>
       </div>
       <div id="chart-container" class="chart-wrap"></div>
@@ -69,12 +71,11 @@
     <section class="panel" id="detail-panel">
       <div class="panel-header">
         <div>
-          <h2 id="detail-title">Model Details</h2>
-          <p class="panel-desc" id="detail-subtitle">Select a model from the table above to inspect its confusion matrix and classification report.</p>
+          <h2>All Model Details</h2>
+          <p class="panel-desc">Confusion matrices and test classification reports for every listed model.</p>
         </div>
-        <div id="detail-meta" class="meta-pills"></div>
       </div>
-      <div id="detail-body" class="detail-grid"></div>
+      <div id="model-details" class="model-details"></div>
     </section>
   </div>
 

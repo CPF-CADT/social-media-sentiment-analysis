@@ -51,6 +51,8 @@ function normalizeSummary(raw) {
     margin_95: Number(raw.test?.margin_95 ?? 0),
     abs_gap: Math.abs(trainAcc - testAcc),
     macro_f1: Number(raw.test?.macro_f1 ?? 0),
+    macro_precision: Number(raw.test?.macro_precision ?? raw.test?.classification_report?.["macro avg"]?.precision ?? 0),
+    macro_recall: Number(raw.test?.macro_recall ?? raw.test?.classification_report?.["macro avg"]?.recall ?? 0),
     neg_recall: Number(raw.test?.negative_recall ?? 0),
     report: raw.test?.classification_report || {},
     confusion_matrix: raw.test?.confusion_matrix || { labels: [], matrix: [] },
@@ -195,13 +197,15 @@ function renderTable(models) {
   document.getElementById("row-count-badge").textContent = `${models.length} model${models.length === 1 ? "" : "s"}`;
 
   if (!models.length) {
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">No models match the active filters.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:24px;">No models match the active filters.</td></tr>`;
     return;
   }
 
   const maxTest = Math.max(...models.map((m) => m.test_acc));
   const maxVal = Math.max(...models.map((m) => m.val_acc));
   const maxF1 = Math.max(...models.map((m) => m.macro_f1));
+  const maxPrecision = Math.max(...models.map((m) => m.macro_precision));
+  const maxRecall = Math.max(...models.map((m) => m.macro_recall));
   const maxNeg = Math.max(...models.map((m) => m.neg_recall));
   const minGap = Math.min(...models.map((m) => m.abs_gap));
 
@@ -231,6 +235,8 @@ function renderTable(models) {
           </td>
           <td class="num ${m.abs_gap === minGap ? "best-cell" : ""}">${pct(m.abs_gap)}</td>
           <td class="num ${m.macro_f1 === maxF1 ? "best-cell" : ""}">${pct(m.macro_f1)}</td>
+          <td class="num ${m.macro_precision === maxPrecision ? "best-cell" : ""}">${pct(m.macro_precision)}</td>
+          <td class="num ${m.macro_recall === maxRecall ? "best-cell" : ""}">${pct(m.macro_recall)}</td>
           <td class="num ${m.neg_recall === maxNeg ? "best-cell" : ""}">${pct(m.neg_recall)}</td>
           <td>
             <div class="f1-pills">
@@ -240,7 +246,7 @@ function renderTable(models) {
             </div>
           </td>
           <td class="num">
-            <button class="btn btn-secondary btn-small" type="button" data-inspect="${m.model_name}">Inspect</button>
+            <button class="btn btn-secondary btn-small" type="button" data-inspect="${m.model_name}">Jump to details</button>
           </td>
         </tr>`;
     })
@@ -318,42 +324,30 @@ function renderChart(models) {
     </svg>`;
 }
 
-function renderDetails() {
-  const m = state.models.find((x) => x.model_name === state.selectedModel) || state.models[0];
-  const titleEl = document.getElementById("detail-title");
-  const subEl = document.getElementById("detail-subtitle");
-  const metaEl = document.getElementById("detail-meta");
-  const bodyEl = document.getElementById("detail-body");
+function detailId(modelName) {
+  return `detail-${String(modelName).replace(/[^a-z0-9_-]/gi, "-")}`;
+}
 
-  if (!m) {
-    titleEl.textContent = "Model Details";
-    subEl.textContent = "Load model summaries to inspect confusion matrices and classification reports.";
-    metaEl.innerHTML = "";
-    bodyEl.innerHTML = "";
+function renderDetails(models) {
+  const container = document.getElementById("model-details");
+  if (!models.length) {
+    container.textContent = "Load model summaries to inspect confusion matrices and classification reports.";
     return;
   }
+  container.innerHTML = models.map((m) => {
+    const labels = m.confusion_matrix.labels || [];
+    const matrix = m.confusion_matrix.matrix || [];
+    const maxCell = Math.max(1, ...matrix.flat());
 
-  titleEl.textContent = m.model_name;
-  subEl.textContent = `Dataset: ${m.dataset} · Saved model: ${m.saved_model_path}`;
-  metaEl.innerHTML = `
-    <span class="badge-muted">Train: ${(m.split_sizes.train ?? 0).toLocaleString()}</span>
-    <span class="badge-muted">Val: ${(m.split_sizes.validation ?? 0).toLocaleString()}</span>
-    <span class="badge-muted">Test: ${(m.split_sizes.test ?? 0).toLocaleString()}</span>
-    <span class="badge-muted">Seed: ${m.random_state}</span>`;
-
-  const labels = m.confusion_matrix.labels || [];
-  const matrix = m.confusion_matrix.matrix || [];
-  const maxCell = Math.max(1, ...matrix.flat());
-
-  const cmRows = matrix
-    .map((row, rIdx) => {
-      const rowTotal = row.reduce((a, b) => a + b, 0) || 1;
-      const tds = row
-        .map((val, cIdx) => {
-          const alpha = 0.12 + 0.68 * (val / maxCell);
-          const bg = rIdx === cIdx
-            ? `rgba(52, 211, 153, ${alpha.toFixed(2)})`
-            : `rgba(248, 113, 113, ${(alpha * 0.65).toFixed(2)})`;
+    const cmRows = matrix
+      .map((row, rIdx) => {
+        const rowTotal = row.reduce((a, b) => a + b, 0) || 1;
+        const tds = row
+          .map((val, cIdx) => {
+            const alpha = 0.12 + 0.68 * (val / maxCell);
+            const bg = rIdx === cIdx
+              ? `rgba(52, 211, 153, ${alpha.toFixed(2)})`
+              : `rgba(248, 113, 113, ${(alpha * 0.65).toFixed(2)})`;
           return `
             <td style="background:${bg};">
               <div class="cm-count">${val.toLocaleString()}</div>
@@ -380,7 +374,21 @@ function renderDetails() {
     })
     .join("");
 
-  bodyEl.innerHTML = `
+    return `
+    <article class="model-detail" id="${detailId(m.model_name)}">
+      <div class="model-detail-header">
+        <div>
+          <h3>${m.model_name}</h3>
+          <p class="panel-desc">Dataset: ${m.dataset} · Saved model: ${m.saved_model_path}</p>
+        </div>
+        <div class="meta-pills">
+          <span class="badge-muted">Train: ${(m.split_sizes.train ?? 0).toLocaleString()}</span>
+          <span class="badge-muted">Val: ${(m.split_sizes.validation ?? 0).toLocaleString()}</span>
+          <span class="badge-muted">Test: ${(m.split_sizes.test ?? 0).toLocaleString()}</span>
+          <span class="badge-muted">Seed: ${m.random_state}</span>
+        </div>
+      </div>
+      <div class="detail-grid">
     <div>
       <h3 style="margin:0 0 10px;font-size:14px;">Confusion Matrix (Rows = Truth, Cols = Pred)</h3>
       <table class="cm-table">
@@ -404,7 +412,10 @@ function renderDetails() {
         </thead>
         <tbody>${reportRows}</tbody>
       </table>
-    </div>`;
+    </div>
+      </div>
+    </article>`;
+  }).join("");
 }
 
 function updateSortHeaders() {
@@ -422,7 +433,7 @@ function renderAll() {
   updateSortHeaders();
   renderTable(models);
   renderChart(models);
-  renderDetails();
+  renderDetails(models);
 }
 
 // Event listeners
@@ -446,9 +457,9 @@ document.addEventListener("click", (e) => {
   if (!modelName) return;
   state.selectedModel = modelName;
   renderAll();
-  if (inspectEl) {
-    document.getElementById("detail-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
+  document.getElementById(detailId(modelName))?.scrollIntoView({
+    behavior: "smooth", block: "start"
+  });
 });
 
 document.getElementById("folder-input").addEventListener("change", (e) => {
