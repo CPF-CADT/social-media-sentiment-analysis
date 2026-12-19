@@ -89,8 +89,12 @@ def get_video(video_id: str):
     video = next((v for v in database.list_videos() if v["id"] == video_id), None)
     if video is None:
         raise HTTPException(404, "Video not found")
-    comments = database.get_comments(video_id)
-    video["comments_sample"] = comments[:100]
+    comments = database.get_comments(video_id)[:100]
+    predictions = {model: database.get_predictions(video_id, model) or [] for model in video["selected_models"]}
+    video["comments_sample"] = [
+        {**row, "model_predictions": {m: labels[i] for m, labels in predictions.items() if i < len(labels)}}
+        for i, row in enumerate(comments)
+    ]
     return video
 
 

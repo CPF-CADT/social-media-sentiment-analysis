@@ -18,7 +18,7 @@ def prepare_text(text: str) -> str:
     text = re.sub(r"https?://\S+|www\.\S+", " ", text)
     text = re.sub(r"\b(?:\d+:)?\d{1,2}:\d{2}\b", " ", text)
     text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    return fix(re.sub(r"\s+", " ", text).strip())
 
 
 class ModelRegistry:
@@ -73,7 +73,7 @@ class ModelRegistry:
         output = {}
         for model_id in model_ids:
             if model_id not in self._loaded:
-                directory = MODELS_DIR / model_id.rsplit("_", 1)[0]
+                directory = MODELS_DIR / model_id
                 self._loaded[model_id] = load(directory / f"{model_id}.joblib")
             model = self._loaded[model_id]
             output[model_id] = model.predict(features).tolist()
