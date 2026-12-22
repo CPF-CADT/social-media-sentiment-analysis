@@ -43,21 +43,12 @@ class ModelRegistry:
         return entries
 
     def _load_vectorizer(self):
-        """Rebuild the notebook's deterministic training feature space."""
-        import pandas as pd
-        from sklearn.model_selection import train_test_split
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        from sklearn.pipeline import FeatureUnion
-        data = pd.read_csv(MODELS_DIR.parent / "data" / "comments_fasttext.csv")
-        labels = data["sentiment"]
-        train_val, _ = train_test_split(data, test_size=0.15, random_state=42, stratify=labels)
-        train, _ = train_test_split(train_val, test_size=(0.15 / 0.85), random_state=42, stratify=train_val["sentiment"])
-        vectorizer = FeatureUnion([
-            ("word", TfidfVectorizer(tokenizer=str.split, token_pattern=None, ngram_range=(1, 2), min_df=2, sublinear_tf=True)),
-            ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True)),
-        ])
-        vectorizer.fit([prepare_text(text).lower() for text in train["comment"]])
-        return vectorizer
+        from joblib import load
+
+        path = MODELS_DIR / "tfidf_vectorizer.joblib"
+        if not path.is_file():
+            raise HTTPException(503, "The fitted TF-IDF vectorizer is missing. Run the TF-IDF training notebook.")
+        return load(path)
 
     def predict(self, model_ids: list[str], texts: list[str]):
         from joblib import load

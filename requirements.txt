@@ -10,5 +10,13 @@ youtube-comment-downloader>=0.1.76
 contractions
 sentence-transformers
 pandas
-scikit-learn
+scikit-learn==1.7.2
 joblib
+numpy>=1.24,<3
+gensim>=4.4,<5
+matplotlib
+regex
+wordcloud
+Pillow
+jupyterlab>=4,<5
+ipykernel

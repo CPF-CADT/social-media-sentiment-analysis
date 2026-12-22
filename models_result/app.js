@@ -115,7 +115,7 @@ async function loadFromManifest() {
     setModels(summaries, `notebook outputs${failed ? `; ${failed} unreadable` : ""}`);
   } catch (err) {
     showBanner(
-      "Could not load model summaries. Run `python3 scripts/build_models_manifest.py` after the notebooks save their outputs, then serve the project with `python3 -m http.server 8000`."
+      "Could not load model summaries. Run `python3 -m utils.build_models_manifest` from the repository root after the notebooks save their outputs, then run `python3 -m http.server 8000`."
     );
     document.getElementById("status-text").textContent = "Waiting for the MLP summary…";
     renderAll();
