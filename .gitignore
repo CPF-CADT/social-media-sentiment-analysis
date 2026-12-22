@@ -25,6 +25,7 @@ keys.txt
 !/data/comments_word2vec.csv
 !/data/comments_glove.csv
 !/data/comments_fasttext.csv
+!/data/ml-pipeline.png
 
 # Local research references and experiments
 /paper/
