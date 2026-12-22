@@ -28,11 +28,13 @@ From the repository root, with the virtual environment active:
 python -m apps.backend
 ```
 
-1. Open [Creator Insights](http://127.0.0.1:8000/).
+1. Open [Creator Insights](http://127.0.0.1:8006/).
 2. Open **My Videos**, paste a YouTube video URL with comments enabled, and choose a TF-IDF model.
 3. Submit the video to see the sentiment distribution and individual comment predictions.
 
 The app uses the included TF-IDF classifiers and fitted vectorizer. To fetch comments through the YouTube Data API v3, set `YOUTUBE_API_KEY` in a local `.env` file in the repository root. Without a key, the app uses its public-comment downloader.
+
+Open [Model Testing](http://127.0.0.1:8006/model-test) from the sidebar to type a comment and test one of the six models. Predictions are saved locally in SQLite. The first FastText prediction after startup rebuilds its embeddings from the bundled dataset and can take a few minutes. This page requires no YouTube API key.
 
 ## Dataset
 

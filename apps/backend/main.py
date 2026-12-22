@@ -18,5 +18,6 @@ def startup():
 @app.get("/overview", include_in_schema=False)
 @app.get("/myvideo", include_in_schema=False)
 @app.get("/sentiment-analysis", include_in_schema=False)
+@app.get("/model-test", include_in_schema=False)
 def index():
     return FileResponse(STATIC_DIR / "index.html")

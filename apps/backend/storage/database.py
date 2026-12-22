@@ -37,7 +37,29 @@ def initialize():
             video_id TEXT NOT NULL, model_id TEXT NOT NULL, comment_id INTEGER NOT NULL,
             sentiment TEXT NOT NULL, PRIMARY KEY(video_id, model_id, comment_id)
         );
+        CREATE TABLE IF NOT EXISTS model_tests (
+            id INTEGER PRIMARY KEY, comment TEXT NOT NULL, model TEXT NOT NULL,
+            sentiment TEXT NOT NULL, created_at TEXT NOT NULL, confidence REAL
+        );
         """)
+        db.execute("BEGIN IMMEDIATE")
+        if not any(column["name"] == "confidence" for column in db.execute("PRAGMA table_info(model_tests)")):
+            db.execute("ALTER TABLE model_tests ADD COLUMN confidence REAL")
+
+
+def save_model_test(comment, model, sentiment, created_at, confidence):
+    with connection() as db:
+        row = db.execute(
+            """INSERT INTO model_tests(comment, model, sentiment, created_at, confidence) VALUES (?, ?, ?, ?, ?)
+            RETURNING id, comment, model, sentiment, created_at, confidence""",
+            (comment, model, sentiment, created_at, confidence),
+        ).fetchone()
+    return dict(row)
+
+
+def list_model_tests():
+    with connection() as db:
+        return [dict(row) for row in db.execute("SELECT * FROM model_tests ORDER BY id DESC")]
 
 
 def save_comments(video_id, rows):
